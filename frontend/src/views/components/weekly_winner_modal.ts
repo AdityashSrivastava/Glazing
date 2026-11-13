@@ -126,6 +126,19 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
   const modal = document.getElementById('weekly-winner-modal');
   if (!modal) return;
 
+  // Defensive guard: Never show a celebratory champion card if 0 points were scored
+  if (!week.winner || week.winner.points <= 0) {
+    const winnerName = document.getElementById('weekly-modal-winner-name');
+    const winnerStats = document.getElementById('weekly-modal-winner-stats');
+    const mandateCard = document.getElementById('weekly-modal-mandate-card');
+    if (winnerName) winnerName.textContent = 'No Champion Declared';
+    if (winnerStats) winnerStats.textContent = '0 pts scored across squad (Operations Suspended)';
+    if (mandateCard) mandateCard.classList.add('hidden');
+    modal.classList.remove('hidden');
+    modal.setAttribute('data-state', 'open');
+    return;
+  }
+
   currentModalWeekId = week.week_id;
 
   const weekTitle = document.getElementById('weekly-modal-week-title');

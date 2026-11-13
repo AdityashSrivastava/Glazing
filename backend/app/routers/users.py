@@ -1,5 +1,5 @@
 import time
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Path
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timezone, timedelta
@@ -402,6 +402,9 @@ class WeeklyAchieversResponse(BaseModel):
 
 import time
 
+# Academic Exam Recess: Weeks during midterms where Glazing operations were frozen/suspended
+EXCLUDED_WEEKS = {"2026-W43", "2026-W44", "2026-W45"}
+
 _weekly_cache_time: float = 0.0
 _cached_weekly_data: Optional[tuple] = None
 
@@ -432,7 +435,7 @@ def compute_weekly_summaries(current_user_id: str):
 
         # 2. Fetch all completed tasks
         tasks_res = db.table("tasks") \
-            .select("id, user_id, points_earned, actual_hours, completed_at") \
+            .select("id, user_id, title, points_earned, actual_hours, completed_at") \
             .eq("status", "COMPLETED") \
             .execute()
         all_completed = tasks_res.data or []
@@ -455,11 +458,20 @@ def compute_weekly_summaries(current_user_id: str):
         weeks_dict = {}
 
         for t in all_completed:
+            title = t.get("title") or ""
+            # Internal party resolution tasks must never count towards tasks or weekly points
+            if "[PANEER_PATTIES_RESOLVED]" in title:
+                continue
+
             c_ist = parse_to_ist(t.get("completed_at"))
             if not c_ist:
                 continue
             t_monday = c_ist.date() - timedelta(days=c_ist.weekday())
             w_id = f"{t_monday.year}-W{t_monday.isocalendar()[1]:02d}"
+
+            # Exclude exam recess weeks from competition summaries
+            if w_id in EXCLUDED_WEEKS:
+                continue
             
             if w_id not in weeks_dict:
                 t_sunday = t_monday + timedelta(days=6)
@@ -491,6 +503,8 @@ def compute_weekly_summaries(current_user_id: str):
     # 4. Build WeekSummary for each week
     summaries = []
     for w_id, w_info in weeks_dict.items():
+        if w_id in EXCLUDED_WEEKS:
+            continue
         w_monday = w_info["monday"]
         w_sunday = w_info["sunday"]
         is_completed = (w_monday < current_monday)
@@ -514,25 +528,31 @@ def compute_weekly_summaries(current_user_id: str):
         ranked_items: List[WeeklyRankItem] = []
         party_sponsors: List[str] = []
 
+        top_points = ranking_list[0]["points"] if ranking_list else 0
+        has_valid_winner = (top_points > 0)
+
         for idx, item in enumerate(ranking_list):
             rank = idx + 1
             is_duty = False
             status_label = "Operative"
 
-            if rank == 1:
-                status_label = "👑 Weekly Champion (Patties Guest of Honor)"
-            elif rank == 2:
-                status_label = "🥈 2nd Place (Safe)"
-            elif rank == 3:
-                status_label = "🥉 3rd Place (Safe)"
-            elif rank == 4:
-                is_duty = True
-                status_label = "🍔 Patties Sponsor Duty #1"
-                party_sponsors.append(item["display_name"])
-            elif rank == 5:
-                is_duty = True
-                status_label = "🍔 Patties Sponsor Duty #2"
-                party_sponsors.append(item["display_name"])
+            if has_valid_winner:
+                if rank == 1:
+                    status_label = "👑 Weekly Champion (Patties Guest of Honor)"
+                elif rank == 2:
+                    status_label = "🥈 2nd Place (Safe)"
+                elif rank == 3:
+                    status_label = "🥉 3rd Place (Safe)"
+                elif rank == 4:
+                    is_duty = True
+                    status_label = "🍔 Patties Sponsor Duty #1"
+                    party_sponsors.append(item["display_name"])
+                elif rank == 5:
+                    is_duty = True
+                    status_label = "🍔 Patties Sponsor Duty #2"
+                    party_sponsors.append(item["display_name"])
+            else:
+                status_label = "Standby (0 pts)"
 
             ranked_items.append(WeeklyRankItem(
                 rank=rank,
@@ -547,7 +567,7 @@ def compute_weekly_summaries(current_user_id: str):
                 is_me=item["is_me"]
             ))
 
-        winner = ranked_items[0] if ranked_items else None
+        winner = ranked_items[0] if (has_valid_winner and ranked_items) else None
 
         res_entry = resolved_map.get(w_id)
         is_party_resolved = (res_entry is not None)
@@ -582,10 +602,16 @@ async def get_weekly_achievers(current_user_id: str = Depends(get_current_user))
     """
     summaries, current_week_id, current_week_label, is_sunday, seconds_until_midnight = compute_weekly_summaries(current_user_id)
 
-    past_weeks = [s for s in summaries if s.is_completed]
+    past_weeks = [
+        s for s in summaries 
+        if s.is_completed 
+        and s.week_id not in EXCLUDED_WEEKS 
+        and s.winner is not None 
+        and s.winner.points > 0
+    ]
     current_week_preview = next((s for s in summaries if s.week_id == current_week_id), None)
 
-    # Latest completed week (only weeks that have concluded after Sunday 23:59:59 IST)
+    # Latest completed week (only weeks that concluded with a verified champion > 0 pts)
     latest_completed_week = past_weeks[0] if past_weeks else None
 
     return WeeklyAchieversResponse(
@@ -606,19 +632,28 @@ class ResolvePartyResponse(BaseModel):
     resolved_at: str
 
 @router.post("/weekly-achievers/{week_id}/resolve-party", response_model=ResolvePartyResponse)
-async def resolve_weekly_party(week_id: str, current_user_id: str = Depends(get_current_user)):
+async def resolve_weekly_party(
+    week_id: str = Path(..., pattern=r"^\d{4}-W\d{2}$", description="ISO Year-Week string e.g. 2026-W42"),
+    current_user_id: str = Depends(get_current_user)
+):
     """
     Allows the champion who won the week (or admin) to resolve the Paneer Patties Party Mandate,
     confirming 'I got the party!' and archiving the mandate.
     """
+    if week_id in EXCLUDED_WEEKS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Week {week_id} was suspended for academic midterms and has no party mandate."
+        )
+
     summaries, _, _, _, _ = compute_weekly_summaries(current_user_id)
     target_summary = next((s for s in summaries if s.week_id == week_id), None)
     if not target_summary:
         raise HTTPException(status_code=404, detail=f"Week {week_id} not found")
 
     winner = target_summary.winner
-    if not winner:
-        raise HTTPException(status_code=400, detail=f"No winner found for {week_id}")
+    if not winner or winner.points <= 0:
+        raise HTTPException(status_code=400, detail=f"No champion declared for {week_id} (0 points scored)")
 
     # Only the champion who won the week can confirm receiving the party
     is_winner = (str(winner.id) == str(current_user_id))
@@ -654,7 +689,9 @@ async def resolve_weekly_party(week_id: str, current_user_id: str = Depends(get_
         "created_at": now_iso,
         "updated_at": now_iso
     }
+    global _weekly_cache_time
     db.table("tasks").insert(resolution_task).execute()
+    _weekly_cache_time = 0.0  # Invalidate in-memory cache immediately
 
     return ResolvePartyResponse(
         message="Paneer Patties Party Mandate resolved! Party confirmed.",

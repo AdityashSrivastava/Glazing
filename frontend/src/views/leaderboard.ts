@@ -583,10 +583,13 @@ async function fetchAndRenderWeeklyAchievers() {
     const data = await getWeeklyAchievers();
     const latest = data.latest_completed_week;
     const preview = data.current_week_preview;
-    const pastWeeks = data.past_weeks || [];
+    const pastWeeks = (data.past_weeks || []).filter(w => w.winner && w.winner.points > 0);
     const isSunday = data.is_sunday_night;
 
-    const activeOrLatest = (latest && latest.is_completed) ? latest : preview;
+    const hasValidLatest = Boolean(latest && latest.is_completed && latest.winner && latest.winner.points > 0);
+    const hasValidPreview = Boolean(preview && preview.winner && preview.winner.points > 0);
+
+    const activeOrLatest = hasValidLatest ? latest : (hasValidPreview ? preview : null);
     const winner = activeOrLatest?.winner;
     const s1 = activeOrLatest?.party_sponsors?.[0] || 'Rank 4';
     const s2 = activeOrLatest?.party_sponsors?.[1] || 'Rank 5';
@@ -734,8 +737,8 @@ async function fetchAndRenderWeeklyAchievers() {
       `;
     }
 
-    // Historical Archive Cards
-    const weeksToDisplay = pastWeeks;
+    // Historical Archive Cards (Strictly filter out zero-point weeks or weeks without champions)
+    const weeksToDisplay = pastWeeks.filter(w => w.winner && w.winner.points > 0);
 
     const archiveHtml = `
       <div class="theme-card p-6 border border-border">
@@ -794,11 +797,11 @@ async function fetchAndRenderWeeklyAchievers() {
 
                 <div class="flex items-center gap-2 self-end md:self-center flex-wrap">
                   ${canResolvePast ? `
-                    <button class="archive-claim-party-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold border border-emerald-400/40 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95" data-week-id="${w.week_id}" data-sponsors="${escapeHtml(w.party_sponsors.join(' & '))}">
+                    <button class="archive-claim-party-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold border border-emerald-400/40 shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95" data-week-id="${escapeHtml(w.week_id)}" data-sponsors="${escapeHtml(w.party_sponsors.join(' & '))}">
                       <span>🍔</span> I Got the Party!
                     </button>
                   ` : ''}
-                  <button class="view-week-detail-btn px-3.5 py-2 rounded-xl border border-border hover:border-accent hover:text-accent text-xs font-mono text-primary transition-colors cursor-pointer" data-week-id="${w.week_id}">
+                  <button class="view-week-detail-btn px-3.5 py-2 rounded-xl border border-border hover:border-accent hover:text-accent text-xs font-mono text-primary transition-colors cursor-pointer" data-week-id="${escapeHtml(w.week_id)}">
                     🎉 Launch Debrief
                   </button>
                 </div>

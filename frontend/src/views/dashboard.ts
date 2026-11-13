@@ -444,7 +444,7 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
     const partyBtn = document.getElementById('dashboard-open-party-modal-btn');
     const claimBtn = document.getElementById('dashboard-claim-party-btn');
 
-    if (latest && latest.is_completed && latest.winner) {
+    if (latest && latest.is_completed && latest.winner && latest.winner.points > 0) {
       // If already resolved, remove/keep hidden from everyone's dashboard!
       if (latest.party_resolved) {
         if (partyBanner) partyBanner.classList.add('hidden');
