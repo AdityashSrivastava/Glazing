@@ -403,7 +403,7 @@ class WeeklyAchieversResponse(BaseModel):
 import time
 
 # Academic Exam Recess: Weeks during midterms where Glazing operations were frozen/suspended
-EXCLUDED_WEEKS = {"2026-W43", "2026-W44", "2026-W45"}
+EXCLUDED_WEEKS = {"2026-W44", "2026-W45"}
 
 _weekly_cache_time: float = 0.0
 _cached_weekly_data: Optional[tuple] = None

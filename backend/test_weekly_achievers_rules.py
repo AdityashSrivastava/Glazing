@@ -37,10 +37,10 @@ def test_weekly_achievers_endpoint():
     assert latest["winner"]["points"] > 0, f"Latest completed week winner has 0 pts: {latest}"
     print(f"[PASS] Latest completed week verified: {latest['week_id']} Champion={latest['winner']['display_name']} ({latest['winner']['points']} pts)")
 
-    # Rule 3: Attempting to resolve party for an excluded week or 0-point week raises 400
-    res_exc = client.post("/api/users/weekly-achievers/2026-W43/resolve-party")
-    assert res_exc.status_code == 400, f"Expected 400 for W43, got {res_exc.status_code}"
-    print("[PASS] Resolving party for 2026-W43 correctly rejected with 400")
+    # Rule 3: Attempting to resolve party for an excluded recess week raises 400
+    res_exc_44 = client.post("/api/users/weekly-achievers/2026-W44/resolve-party")
+    assert res_exc_44.status_code == 400, f"Expected 400 for W44, got {res_exc_44.status_code}"
+    print("[PASS] Resolving party for 2026-W44 correctly rejected with 400")
 
     res_exc_45 = client.post("/api/users/weekly-achievers/2026-W45/resolve-party")
     assert res_exc_45.status_code == 400, f"Expected 400 for W45, got {res_exc_45.status_code}"
