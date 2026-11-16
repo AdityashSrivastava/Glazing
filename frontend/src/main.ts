@@ -27,11 +27,14 @@ function getRouteFromHash(): string {
 
 let currentRoute = getRouteFromHash() || 'landing';
 
-// Initialize Theme
-if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-  document.documentElement.classList.add('dark');
-} else {
+// Initialize Theme (Default to dark cockpit matrix unless explicitly chosen light)
+if (localStorage.getItem('theme') === 'light') {
   document.documentElement.classList.remove('dark');
+} else {
+  document.documentElement.classList.add('dark');
+  if (!localStorage.getItem('theme')) {
+    localStorage.setItem('theme', 'dark');
+  }
 }
 
 export function navigate(route: string) {

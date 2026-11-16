@@ -13,6 +13,8 @@ __pycache__/
 *.so
 .Python
 backend/venv/
+backend/.venv/
+.venv/
 venv/
 env/
 ENV/
@@ -55,3 +57,8 @@ pnpm-debug.log*
 Thumbs.db
 *.swp
 *.swo
+
+# QA Artifacts & Runners
+qa_artifacts/
+qa_runner.js
+
