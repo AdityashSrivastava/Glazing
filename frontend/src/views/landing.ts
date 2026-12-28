@@ -4,33 +4,33 @@ export function renderLanding(): string {
   return `
     <div class="min-h-screen ios-canvas flex flex-col font-sans overflow-x-hidden selection:bg-[#6c96a8]/30 selection:text-primary">
       
-      <!-- Floating iOS Glass Header -->
-      <header class="fixed top-3.5 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
-        <div class="max-w-[1140px] w-full mx-auto h-[54px] px-4 sm:px-5 rounded-full ios-glass flex items-center justify-between pointer-events-auto">
-          <a href="#" class="text-[17px] font-extrabold tracking-tight text-primary hover:opacity-80 transition-opacity">
+      <!-- Seamless Editorial Header (transparent at top, subtle frost on scroll) -->
+      <header id="landing-header" class="fixed top-0 inset-x-0 z-50 h-16 flex items-center bg-transparent border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-200">
+        <div class="max-w-[1140px] w-full mx-auto px-6 flex items-center justify-between">
+          <a href="#" class="text-[15px] font-bold tracking-[0.04em] text-[#1f2e37] dark:text-[#fbe1b5] hover:opacity-75 transition-opacity">
             GLAZING
           </a>
           
-          <div class="flex items-center gap-2 sm:gap-2.5">
+          <div class="flex items-center gap-3">
              <button
                type="button"
                id="dark-mode-toggle"
-               class="ios-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer"
+               class="w-9 h-9 rounded-lg flex items-center justify-center text-[#35464f] dark:text-[#c7d5db] hover:text-[#121d24] dark:hover:text-[#fbe1b5] hover:bg-[#2e434f]/[0.07] dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                title="Toggle theme"
                aria-label="Toggle theme"
              >
-               <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+               <svg class="w-[18px] h-[18px] dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                </svg>
-               <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+               <svg class="w-[18px] h-[18px] hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                </svg>
              </button>
              <button
                id="nav-sign-in-btn"
-               class="btn-tactile h-9 rounded-full text-[13px] font-semibold px-4 bg-[#2e434f] hover:bg-[#3a5463] dark:bg-[#6c96a8] dark:hover:bg-[#7da6b8] text-[#fbe1b5] dark:text-[#101a21] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] flex items-center cursor-pointer transition-all"
+               class="h-9 px-4 rounded-lg text-[13px] font-semibold bg-[#1f2e37] hover:bg-[#2c404c] text-[#f6efe3] dark:bg-[#fbe1b5] dark:hover:bg-[#f2d49f] dark:text-[#121d24] transition-colors flex items-center cursor-pointer"
              >
-               Sign in <span class="ml-1.5 opacity-80">&rarr;</span>
+               Sign in
              </button>
           </div>
         </div>
@@ -1410,6 +1410,29 @@ export function setupLandingLogic(navigateFn: (route: string) => void) {
     backToTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+  }
+
+  // Seamless header scroll state (transparent at top -> subtle hairline on scroll)
+  const landingHeader = document.getElementById('landing-header');
+  if (landingHeader) {
+    const scrolledClasses = [
+      'bg-[#f6efe3]/80',
+      'dark:bg-[#121d24]/78',
+      'backdrop-blur-xl',
+      'border-[#2e434f]/10',
+      'dark:border-white/[0.07]'
+    ];
+    const syncHeader = () => {
+      const scrolled = window.scrollY > 24;
+      landingHeader.classList.toggle('bg-transparent', !scrolled);
+      landingHeader.classList.toggle('border-transparent', !scrolled);
+      scrolledClasses.forEach(cls => landingHeader.classList.toggle(cls, scrolled));
+    };
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('hashchange', () => {
+      window.removeEventListener('scroll', syncHeader);
+    }, { once: true });
   }
 
   // Initialize interactive dynamic features
