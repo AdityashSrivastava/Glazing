@@ -30,7 +30,7 @@ Operatives balance execution across five core domains, visualized through intera
 
 ### 5. Weekly Paneer Patties Party Mandate
 - At the conclusion of every weekly sprint (Sunday midnight IST), Glazing identifies the **Weekly Champion** (Rank 1).
-- By sovereign squad law, the bottom two performers (**Rank 4 and Rank 5**) are mandated to sponsor a *Paneer Patties Party* for the champion.
+- By sovereign squad law, the bottom two performers (e.g. **Rank 7 and Rank 8** in the 8-operative squad) are mandated to sponsor a *Paneer Patties Party* for the champion.
 
 ### 6. Live Focus Telemetry & Presence Tracking
 - Real-time squad activity feed with deep-focus badges.

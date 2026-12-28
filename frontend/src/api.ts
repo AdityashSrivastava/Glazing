@@ -573,6 +573,7 @@ export async function revertPendingVerdict(taskId: string, reason: string): Prom
   }
 }
 
+// Harsh, Vishal, and Aditya resolve dynamically from public.users once seeded in Supabase.
 export const KNOWN_OPERATIVE_NAMES: Record<string, string> = {
   '3bc1639a-148d-42c3-9dc2-ba6d84547ba1': 'Adityash',
   'cd06e10c-cb1e-4ac4-a8e4-c1dcca5df973': 'Manas',

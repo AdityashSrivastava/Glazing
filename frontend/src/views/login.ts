@@ -1,7 +1,7 @@
 import { supabase } from '../supabase';
 import { setOperativePassword, warmupBackend } from '../api';
 
-type AuthMode = 'signin' | 'signup' | 'reset';
+type AuthMode = 'signin' | 'reset';
 
 export function renderLogin(): string {
   return `
@@ -49,28 +49,6 @@ export function renderLogin(): string {
             </p>
           </div>
 
-          <!-- Segmented Mode Tabs (Sign In / Create Account) -->
-          <div id="auth-tabs" class="grid grid-cols-2 gap-1 bg-surface p-1 rounded-xl border border-border text-xs font-semibold h-8.5" role="tablist">
-            <button
-              type="button"
-              id="tab-signin"
-              role="tab"
-              aria-selected="true"
-              class="py-1 px-3 rounded-lg bg-white dark:bg-zinc-800 text-primary font-semibold shadow-sm transition-all text-center focus:outline-none"
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              id="tab-signup"
-              role="tab"
-              aria-selected="false"
-              class="py-1 px-3 rounded-lg text-body hover:text-primary transition-all text-center focus:outline-none"
-            >
-              Create Account
-            </button>
-          </div>
-
           <!-- Reset Password Banner (Visible only in Reset mode) -->
           <div id="reset-banner" class="hidden flex items-center justify-between p-2 rounded-lg bg-accent/10 border border-accent/20 text-xs">
             <span class="text-primary font-semibold text-xs">Reset or Set Password</span>
@@ -99,20 +77,6 @@ export function renderLogin(): string {
           <!-- Auth Form (Pixel-perfect input heights, labels, and padding) -->
           <form id="auth-form" class="space-y-2" novalidate>
             
-            <!-- Full Name (Create Account Only) -->
-            <div id="name-container" class="hidden space-y-1">
-              <label for="name-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
-                Full name
-              </label>
-              <input
-                type="text"
-                id="name-input"
-                autocomplete="name"
-                class="theme-input theme-input-sm font-sans text-xs text-primary w-full"
-                placeholder="Alex Vance"
-              />
-            </div>
-
             <!-- Email Address -->
             <div class="space-y-1">
               <label for="email-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
@@ -197,7 +161,7 @@ export function renderLogin(): string {
               </div>
             </div>
 
-            <!-- Confirm Password (Create Account & Reset Modes) -->
+            <!-- Confirm Password (Reset Mode Only) -->
             <div id="confirm-pwd-container" class="hidden space-y-1">
               <label for="confirm-password-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
                 Confirm password
@@ -245,7 +209,7 @@ export function renderLogin(): string {
                 id="switch-mode-link"
                 class="text-[11px] text-body hover:text-primary transition-colors focus:outline-none"
               >
-                Don't have an account? <span class="text-accent font-semibold hover:underline">Create an account &rarr;</span>
+                Need to update credentials? <span class="text-accent font-semibold hover:underline">Set password &rarr;</span>
               </button>
             </div>
           </form>
@@ -266,7 +230,7 @@ export function renderLogin(): string {
       <!-- Bottom Minimal Footer (Full width across window) -->
       <footer class="w-full max-w-5xl mx-auto py-1 sm:py-1.5 flex items-center justify-between text-[11px] text-muted/60 shrink-0">
         <span>&copy; ${new Date().getFullYear()} Glazing Inc.</span>
-        <span class="font-mono text-[10px]">Closed-Loop Telemetry</span>
+        <span class="font-mono text-[10px]">Closed-Loop · 8 Operatives Only</span>
       </footer>
 
     </div>
@@ -288,8 +252,6 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
 
   // Elements
   const form = document.getElementById('auth-form') as HTMLFormElement;
-  const nameInput = document.getElementById('name-input') as HTMLInputElement;
-  const nameContainer = document.getElementById('name-container') as HTMLDivElement;
   const emailInput = document.getElementById('email-input') as HTMLInputElement;
   const passwordInput = document.getElementById('password-input') as HTMLInputElement;
   const confirmPasswordInput = document.getElementById('confirm-password-input') as HTMLInputElement;
@@ -299,9 +261,6 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
   const confirmContainer = document.getElementById('confirm-pwd-container') as HTMLDivElement;
   const forgotPasswordLink = document.getElementById('forgot-password-link') as HTMLButtonElement;
   
-  const authTabs = document.getElementById('auth-tabs') as HTMLDivElement;
-  const tabSignin = document.getElementById('tab-signin') as HTMLButtonElement;
-  const tabSignup = document.getElementById('tab-signup') as HTMLButtonElement;
   const resetBanner = document.getElementById('reset-banner') as HTMLDivElement;
   const cancelResetBtn = document.getElementById('cancel-reset-btn') as HTMLButtonElement;
   
@@ -378,27 +337,16 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
     }
   }
 
-  // Switch between Sign-in, Sign-up, and Reset modes
+  // Switch between Sign-in and Reset modes (Closed-loop: no public registration)
   function setMode(mode: AuthMode) {
     currentMode = mode;
     clearAlerts();
 
-    const activeTabClass = 'py-1 px-3 rounded-lg bg-white dark:bg-zinc-800 text-primary font-semibold shadow-sm transition-all text-center focus:outline-none';
-    const inactiveTabClass = 'py-1 px-3 rounded-lg text-body hover:text-primary transition-all text-center focus:outline-none';
-
     if (currentMode === 'signin') {
-      authTabs?.classList.remove('hidden');
       resetBanner?.classList.add('hidden');
-      tabSignin.className = activeTabClass;
-      tabSignin.setAttribute('aria-selected', 'true');
-      tabSignup.className = inactiveTabClass;
-      tabSignup.setAttribute('aria-selected', 'false');
 
       titleEl.textContent = 'Sign in';
       subtitleEl.textContent = 'Enter your credentials to access your workspace.';
-      
-      nameContainer?.classList.add('hidden');
-      if (nameInput) nameInput.required = false;
       
       currentContainer?.classList.add('hidden');
       if (currentPasswordInput) currentPasswordInput.required = false;
@@ -411,44 +359,13 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
       if (confirmPasswordInput) confirmPasswordInput.required = false;
 
       submitBtnText.textContent = 'Sign in';
-      switchModeLink.innerHTML = 'Don\'t have an account? <span class="text-accent font-semibold hover:underline">Create an account &rarr;</span>';
+      switchModeLink.innerHTML = 'Need to update credentials? <span class="text-accent font-semibold hover:underline">Set password &rarr;</span>';
 
-    } else if (currentMode === 'signup') {
-      authTabs?.classList.remove('hidden');
-      resetBanner?.classList.add('hidden');
-      tabSignup.className = activeTabClass;
-      tabSignup.setAttribute('aria-selected', 'true');
-      tabSignin.className = inactiveTabClass;
-      tabSignin.setAttribute('aria-selected', 'false');
-
-      titleEl.textContent = 'Create account';
-      subtitleEl.textContent = 'Join your squad and track verifiable execution.';
-
-      nameContainer?.classList.remove('hidden');
-      if (nameInput) nameInput.required = true;
-
-      currentContainer?.classList.add('hidden');
-      if (currentPasswordInput) currentPasswordInput.required = false;
-
-      pwdLabel.textContent = 'Password';
-      passwordInput.setAttribute('autocomplete', 'new-password');
-      forgotPasswordLink?.classList.add('hidden');
-
-      confirmContainer?.classList.remove('hidden');
-      if (confirmPasswordInput) confirmPasswordInput.required = true;
-
-      submitBtnText.textContent = 'Create account';
-      switchModeLink.innerHTML = 'Already have an account? <span class="text-accent font-semibold hover:underline">Sign in &rarr;</span>';
-
-    } else if (currentMode === 'reset') {
-      authTabs?.classList.add('hidden');
+    } else {
       resetBanner?.classList.remove('hidden');
 
       titleEl.textContent = 'Set password';
       subtitleEl.textContent = 'Update your credentials for secure account access.';
-
-      nameContainer?.classList.add('hidden');
-      if (nameInput) nameInput.required = false;
 
       currentContainer?.classList.remove('hidden');
       if (currentPasswordInput) currentPasswordInput.required = false;
@@ -465,19 +382,13 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
     }
   }
 
-  // Tab & Link Event Listeners
-  if (tabSignin) tabSignin.addEventListener('click', () => setMode('signin'));
-  if (tabSignup) tabSignup.addEventListener('click', () => setMode('signup'));
+  // Link Event Listeners
   if (forgotPasswordLink) forgotPasswordLink.addEventListener('click', () => setMode('reset'));
   if (cancelResetBtn) cancelResetBtn.addEventListener('click', () => setMode('signin'));
   
   if (switchModeLink) {
     switchModeLink.addEventListener('click', () => {
-      if (currentMode === 'signin') {
-        setMode('signup');
-      } else {
-        setMode('signin');
-      }
+      setMode(currentMode === 'signin' ? 'reset' : 'signin');
     });
   }
 
@@ -514,7 +425,6 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
 
     const email = (emailInput?.value || '').trim().toLowerCase();
     const password = passwordInput?.value || '';
-    const fullName = (nameInput?.value || '').trim();
 
     if (!email) {
       showError('Please enter your email.');
@@ -532,59 +442,6 @@ export function setupLoginLogic(navigateFn: (route: string) => void) {
     if (password.length < 6) {
       showError('Password must be at least 6 characters.');
       passwordInput?.focus();
-      return;
-    }
-
-    // SIGN UP MODE
-    if (currentMode === 'signup') {
-      const confirmPwd = confirmPasswordInput?.value || '';
-      if (password !== confirmPwd) {
-        showError('Passwords do not match. Please verify.');
-        confirmPasswordInput?.focus();
-        return;
-      }
-
-      setLoading(true, 'Creating account...');
-
-      try {
-        const usernamePrefix = email.split('@')[0] || 'User';
-        const fallbackName = usernamePrefix.charAt(0).toUpperCase() + usernamePrefix.slice(1);
-
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              display_name: fullName || fallbackName,
-            }
-          }
-        });
-
-        if (error) {
-          throw error;
-        }
-
-        if (data.session) {
-          showSuccess('Account created! Entering workspace...');
-          return;
-        }
-
-        if (data.user && (!data.user.identities || data.user.identities.length === 0)) {
-          showError('An account with this email already exists. Please sign in.');
-          setLoading(false, 'Create account');
-          return;
-        }
-
-        showSuccess(`Account registered! Check ${email} if confirmation is required.`);
-        setLoading(false, 'Create account');
-      } catch (err: any) {
-        let msg = err.message || 'Failed to create account.';
-        if (msg.toLowerCase().includes('already registered')) {
-          msg = 'An account with this email already exists. Please sign in.';
-        }
-        showError(msg);
-        setLoading(false, 'Create account');
-      }
       return;
     }
 

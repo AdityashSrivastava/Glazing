@@ -16,7 +16,10 @@ def create_users():
         {"email": "manas@glazing.com", "password": default_pwd, "name": "Manas"},
         {"email": "shivansh@glazing.com", "password": default_pwd, "name": "Shivansh"},
         {"email": "praveen@glazing.com", "password": default_pwd, "name": "Praveen"},
-        {"email": "harshit@glazing.com", "password": default_pwd, "name": "Harshit"}
+        {"email": "harshit@glazing.com", "password": default_pwd, "name": "Harshit"},
+        {"email": "harsh@glazing.com", "password": default_pwd, "name": "Harsh"},
+        {"email": "vishal@glazing.com", "password": default_pwd, "name": "Vishal"},
+        {"email": "aditya@glazing.com", "password": default_pwd, "name": "Aditya"}
     ]
     
     for u in test_users:

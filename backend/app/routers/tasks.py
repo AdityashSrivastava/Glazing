@@ -219,6 +219,7 @@ _stats_cache_time: float = 0.0
 _cached_stats: Optional[TaskFeedStats] = None
 
 _users_cache_time: float = 0.0
+# Harsh, Vishal, and Aditya are merged dynamically from public.users once seeded in Supabase.
 KNOWN_SQUAD_MEMBERS = {
     "3bc1639a-148d-42c3-9dc2-ba6d84547ba1": "Adityash",
     "cd06e10c-cb1e-4ac4-a8e4-c1dcca5df973": "Manas",

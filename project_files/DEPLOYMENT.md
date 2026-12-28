@@ -35,13 +35,16 @@ Go to **Project Settings** -> **API**:
   - Copy `service_role` / `secret` key (used strictly by FastAPI backend).
 - **JWT Secret:** Under **Project Settings** -> **API** -> scroll to **JWT Settings**, copy the `JWT Secret`.
 
-### Step 1.4: Seed the 5 Operatives & Custom Password Management
+### Step 1.4: Seed the 8 Operatives & Custom Password Management
 In a closed-loop system, users do not register publicly. The 5 authorized operatives are:
 - `adityash@glazing.com`
 - `manas@glazing.com`
 - `shivansh@glazing.com`
 - `praveen@glazing.com`
 - `harshit@glazing.com`
+- `harsh@glazing.com`
+- `vishal@glazing.com`
+- `aditya@glazing.com`
 
 **Self-Serve Password Setup**:
 Operatives do not have to share or use default passwords. On the login screen:

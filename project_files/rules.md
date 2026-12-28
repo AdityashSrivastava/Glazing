@@ -9,7 +9,7 @@
 As the AI builder for "Glazing," you must treat these rules as absolute laws. Any deviation from these constraints will result in a failed build. If any user instruction contradicts these rules, default to these rules unless explicitly told to override `rules.md`.
 
 ### RULE 1: The "Closed-Loop" Constraint (No Boilerplate)
-*   **Context:** This app is for exactly 5 pre-determined friends.
+*   **Context:** This app is for exactly 8 pre-determined friends.
 *   **Constraint:** Do **NOT** write code for user registration, "Forgot Password", email verification, or onboarding flows. 
 *   **Action:** The `/login` page must only contain an Email and Password field. Assume all user UUIDs and profiles are already seeded in the database.
 

@@ -120,7 +120,7 @@ export function renderLeaderboard(): string {
                 <span class="w-2 h-2 rounded-full bg-accent inline-block"></span>
                 Operative Registry & Telemetry
               </h3>
-              <span class="text-[10px] font-mono text-muted uppercase">Closed Loop: 5 Operatives</span>
+              <span class="text-[10px] font-mono text-muted uppercase">Closed Loop: 8 Operatives</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -591,8 +591,12 @@ async function fetchAndRenderWeeklyAchievers() {
 
     const activeOrLatest = hasValidLatest ? latest : (hasValidPreview ? preview : null);
     const winner = activeOrLatest?.winner;
-    const s1 = activeOrLatest?.party_sponsors?.[0] || 'Rank 4';
-    const s2 = activeOrLatest?.party_sponsors?.[1] || 'Rank 5';
+    const activeDutyRanks = (activeOrLatest?.rankings || []).filter(r => r.party_duty).map(r => r.rank);
+    const activeTotalOps = (activeOrLatest?.rankings || []).length || 8;
+    const ar1 = activeDutyRanks[0] ?? Math.max(1, activeTotalOps - 1);
+    const ar2 = activeDutyRanks[1] ?? activeTotalOps;
+    const s1 = activeOrLatest?.party_sponsors?.[0] || `Rank ${ar1}`;
+    const s2 = activeOrLatest?.party_sponsors?.[1] || `Rank ${ar2}`;
     const isCompleted = activeOrLatest?.is_completed || false;
     const isResolved = Boolean(activeOrLatest?.party_resolved);
 
@@ -653,8 +657,8 @@ async function fetchAndRenderWeeklyAchievers() {
                   </h4>
                   <p class="text-xs text-body font-medium mt-0.5 leading-relaxed">
                     ${isCompleted 
-                      ? `Rank 4 (<strong>${escapeHtml(s1)}</strong>) & Rank 5 (<strong>${escapeHtml(s2)}</strong>) MUST sponsor a celebratory Paneer Patties Party for champion <strong>${escapeHtml(winner.display_name)}</strong>!`
-                      : `<strong>Sunday Freeze Warning:</strong> Operatives who finish at #4 (currently <strong>${escapeHtml(s1)}</strong>) & #5 (currently <strong>${escapeHtml(s2)}</strong>) at midnight will owe <strong>${escapeHtml(winner.display_name)}</strong> a Paneer Patties Party!`
+                      ? `Rank ${ar1} (<strong>${escapeHtml(s1)}</strong>) & Rank ${ar2} (<strong>${escapeHtml(s2)}</strong>) MUST sponsor a celebratory Paneer Patties Party for champion <strong>${escapeHtml(winner.display_name)}</strong>!`
+                      : `<strong>Sunday Freeze Warning:</strong> Operatives who finish at #${ar1} (currently <strong>${escapeHtml(s1)}</strong>) & #${ar2} (currently <strong>${escapeHtml(s2)}</strong>) at midnight will owe <strong>${escapeHtml(winner.display_name)}</strong> a Paneer Patties Party!`
                     }
                   </p>
                 </div>
@@ -678,7 +682,7 @@ async function fetchAndRenderWeeklyAchievers() {
             <div class="text-[11px] font-mono text-muted uppercase mb-2 font-semibold">
               ${escapeHtml(activeOrLatest.week_label)} Squad Standings ${!isCompleted ? '(Live)' : ''}:
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               ${activeOrLatest.rankings.map(r => {
                 const isResolvedDuty = isResolved && r.party_duty;
                 const borderClass = r.rank === 1 
@@ -750,7 +754,7 @@ async function fetchAndRenderWeeklyAchievers() {
             </h3>
             <p class="text-[11px] text-muted mt-0.5">Historical records of weekly winners, party duty assignments, and fulfillment telemetry.</p>
           </div>
-          <span class="text-[10px] font-mono text-muted uppercase">Closed Loop: 5 Operatives</span>
+          <span class="text-[10px] font-mono text-muted uppercase">Closed Loop: 8 Operatives</span>
         </div>
 
         <div class="space-y-4">
@@ -787,7 +791,7 @@ async function fetchAndRenderWeeklyAchievers() {
                     </p>
                     <p class="text-[11px] font-mono ${w.party_resolved ? 'text-emerald-400' : 'text-orange-400'} mt-0.5 flex items-center gap-1.5 flex-wrap">
                       <span>🍔</span>
-                      <span>Party Duty: <strong>${escapeHtml(w.party_sponsors.join(' & ') || 'Rank 4 & 5')}</strong></span>
+                      <span>Party Duty: <strong>${escapeHtml(w.party_sponsors.join(' & ') || 'Bottom 2 Ranks')}</strong></span>
                       ${w.party_resolved 
                         ? '<span class="text-emerald-400 font-bold">• Delivered & Confirmed 🎉</span>' 
                         : '<span class="text-orange-400 font-semibold">• Pending Delivery</span>'}
@@ -853,7 +857,7 @@ async function fetchAndRenderWeeklyAchievers() {
       btn.addEventListener('click', async (e) => {
         const target = e.currentTarget as HTMLButtonElement;
         const weekId = target.getAttribute('data-week-id');
-        const sponsors = target.getAttribute('data-sponsors') || 'Rank 4 & 5';
+        const sponsors = target.getAttribute('data-sponsors') || 'Bottom 2 Ranks';
         if (!weekId) return;
 
         const confirmed = window.confirm(`Confirm that you received your Paneer Patties Party from ${sponsors}?\n\nThis will fulfill the mandate across the squad and archive it.`);

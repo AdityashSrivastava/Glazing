@@ -75,7 +75,7 @@ export function renderWeeklyWinnerModal(): string {
                 <span id="weekly-modal-mandate-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full"></span>
               </div>
               <p id="weekly-modal-party-desc" class="text-xs text-body font-medium mt-1 leading-relaxed">
-                By Glazing Sovereign Rule, Rank 4 & Rank 5 must sponsor a Paneer Patties Party for the champion!
+                By Glazing Sovereign Rule, the bottom two ranked operatives must sponsor a Paneer Patties Party for the champion!
               </p>
             </div>
           </div>
@@ -191,8 +191,12 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
     winnerStats.textContent = `${week.winner?.points || 0} pts • ${week.winner?.tasks_completed || 0} tasks • ${week.winner?.hours_logged || 0}h logged`;
   }
 
-  const s1 = week.party_sponsors[0] || 'Rank 4';
-  const s2 = week.party_sponsors[1] || 'Rank 5';
+  const dutyRanks = (week.rankings || []).filter(r => r.party_duty).map(r => r.rank);
+  const totalOps = (week.rankings || []).length || 8;
+  const r1 = dutyRanks[0] ?? Math.max(1, totalOps - 1);
+  const r2 = dutyRanks[1] ?? totalOps;
+  const s1 = week.party_sponsors[0] || `Rank ${r1}`;
+  const s2 = week.party_sponsors[1] || `Rank ${r2}`;
   const champ = week.winner?.display_name || 'the Champion';
 
   if (isResolved) {
@@ -239,9 +243,9 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
     }
     if (partyDesc) {
       if (week.is_completed) {
-        partyDesc.innerHTML = `By decree of the Glazing Sovereign Code, <strong>#4 ${escapeHtml(s1)}</strong> and <strong>#5 ${escapeHtml(s2)}</strong> MUST sponsor a celebratory <strong>Paneer Patties Party</strong> for <strong>${escapeHtml(champ)}</strong>!`;
+        partyDesc.innerHTML = `By decree of the Glazing Sovereign Code, <strong>#${r1} ${escapeHtml(s1)}</strong> and <strong>#${r2} ${escapeHtml(s2)}</strong> MUST sponsor a celebratory <strong>Paneer Patties Party</strong> for <strong>${escapeHtml(champ)}</strong>!`;
       } else {
-        partyDesc.innerHTML = `<strong>Sprint Finale Live:</strong> Standings freeze tonight at <strong>12:00 AM (midnight IST)</strong>! Operatives finishing at #4 and #5 (currently <strong>${escapeHtml(s1)}</strong> & <strong>${escapeHtml(s2)}</strong>) will owe <strong>${escapeHtml(champ)}</strong> a Paneer Patties Party!`;
+        partyDesc.innerHTML = `<strong>Sprint Finale Live:</strong> Standings freeze tonight at <strong>12:00 AM (midnight IST)</strong>! Operatives finishing at #${r1} and #${r2} (currently <strong>${escapeHtml(s1)}</strong> & <strong>${escapeHtml(s2)}</strong>) will owe <strong>${escapeHtml(champ)}</strong> a Paneer Patties Party!`;
       }
     }
     if (sponsorsLabel) sponsorsLabel.textContent = week.is_completed ? 'Sponsors on Party Duty:' : 'Currently on Hot Seat:';

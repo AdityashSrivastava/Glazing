@@ -292,6 +292,9 @@ export function renderDashboard(): string {
                   <option value="Shivansh">Shivansh</option>
                   <option value="Praveen">Praveen</option>
                   <option value="Harshit">Harshit</option>
+                  <option value="Harsh">Harsh</option>
+                  <option value="Vishal">Vishal</option>
+                  <option value="Aditya">Aditya</option>
                 </select>
               </div>
 
@@ -452,8 +455,12 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
       }
 
       // The week has officially concluded (past Sunday 23:59:59 IST) & mandate is still pending!
-      const s1 = latest.party_sponsors?.[0] || 'Rank 4';
-      const s2 = latest.party_sponsors?.[1] || 'Rank 5';
+      const dutyRanks = (latest.rankings || []).filter(r => r.party_duty).map(r => r.rank);
+      const totalOps = (latest.rankings || []).length || 8;
+      const r1 = dutyRanks[0] ?? Math.max(1, totalOps - 1);
+      const r2 = dutyRanks[1] ?? totalOps;
+      const s1 = latest.party_sponsors?.[0] || `Rank ${r1}`;
+      const s2 = latest.party_sponsors?.[1] || `Rank ${r2}`;
       const winnerName = latest.winner.display_name;
 
       if (partyBanner && partyDesc) {
@@ -462,7 +469,7 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
           partyBadge.textContent = 'Weekly Mandate';
           partyBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 animate-pulse';
         }
-        partyDesc.innerHTML = `Rank 4 (<strong>${escapeHtml(s1)}</strong>) & Rank 5 (<strong>${escapeHtml(s2)}</strong>) owe champion <strong>${escapeHtml(winnerName)}</strong> a Paneer Patties Party!`;
+        partyDesc.innerHTML = `Rank ${r1} (<strong>${escapeHtml(s1)}</strong>) & Rank ${r2} (<strong>${escapeHtml(s2)}</strong>) owe champion <strong>${escapeHtml(winnerName)}</strong> a Paneer Patties Party!`;
         partyBanner.classList.remove('hidden');
       }
 
@@ -524,8 +531,12 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
       }
     } else if (preview && preview.winner) {
       // Active sprint in progress (e.g. Sunday before 12:00 AM midnight freeze!)
-      const s1 = preview.party_sponsors?.[0] || 'Rank 4';
-      const s2 = preview.party_sponsors?.[1] || 'Rank 5';
+      const previewDutyRanks = (preview.rankings || []).filter(r => r.party_duty).map(r => r.rank);
+      const previewTotalOps = (preview.rankings || []).length || 8;
+      const pr1 = previewDutyRanks[0] ?? Math.max(1, previewTotalOps - 1);
+      const pr2 = previewDutyRanks[1] ?? previewTotalOps;
+      const s1 = preview.party_sponsors?.[0] || `Rank ${pr1}`;
+      const s2 = preview.party_sponsors?.[1] || `Rank ${pr2}`;
       const winnerName = preview.winner.display_name;
 
       if (partyBanner && partyDesc) {
@@ -534,7 +545,7 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
           partyBadge.textContent = data.is_sunday_night ? 'Freezes at 12:00 AM' : 'Live Standings';
           partyBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 animate-pulse';
         }
-        partyDesc.innerHTML = `Scores freeze tonight at <strong>12:00 AM (midnight IST)</strong>! Current leader: <strong>${escapeHtml(winnerName)}</strong> (${preview.winner.points} pts). Operatives holding #4 (<strong>${escapeHtml(s1)}</strong>) & #5 (<strong>${escapeHtml(s2)}</strong>) at midnight will owe the Paneer Patties Party!`;
+        partyDesc.innerHTML = `Scores freeze tonight at <strong>12:00 AM (midnight IST)</strong>! Current leader: <strong>${escapeHtml(winnerName)}</strong> (${preview.winner.points} pts). Operatives holding #${pr1} (<strong>${escapeHtml(s1)}</strong>) & #${pr2} (<strong>${escapeHtml(s2)}</strong>) at midnight will owe the Paneer Patties Party!`;
         partyBanner.classList.remove('hidden');
       }
 

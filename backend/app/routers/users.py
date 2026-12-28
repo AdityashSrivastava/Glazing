@@ -531,6 +531,10 @@ def compute_weekly_summaries(current_user_id: str):
         top_points = ranking_list[0]["points"] if ranking_list else 0
         has_valid_winner = (top_points > 0)
 
+        total_ranked = len(ranking_list)
+        sponsor_rank_1 = total_ranked - 1 if total_ranked >= 3 else None
+        sponsor_rank_2 = total_ranked if total_ranked >= 2 else None
+
         for idx, item in enumerate(ranking_list):
             rank = idx + 1
             is_duty = False
@@ -539,18 +543,20 @@ def compute_weekly_summaries(current_user_id: str):
             if has_valid_winner:
                 if rank == 1:
                     status_label = "👑 Weekly Champion (Patties Guest of Honor)"
-                elif rank == 2:
+                elif rank == 2 and rank != sponsor_rank_1 and rank != sponsor_rank_2:
                     status_label = "🥈 2nd Place (Safe)"
-                elif rank == 3:
+                elif rank == 3 and rank != sponsor_rank_1 and rank != sponsor_rank_2:
                     status_label = "🥉 3rd Place (Safe)"
-                elif rank == 4:
+                elif sponsor_rank_1 is not None and rank == sponsor_rank_1:
                     is_duty = True
                     status_label = "🍔 Patties Sponsor Duty #1"
                     party_sponsors.append(item["display_name"])
-                elif rank == 5:
+                elif sponsor_rank_2 is not None and rank == sponsor_rank_2:
                     is_duty = True
                     status_label = "🍔 Patties Sponsor Duty #2"
                     party_sponsors.append(item["display_name"])
+                else:
+                    status_label = f"#{rank} Place (Safe)"
             else:
                 status_label = "Standby (0 pts)"
 
@@ -597,8 +603,8 @@ def compute_weekly_summaries(current_user_id: str):
 async def get_weekly_achievers(current_user_id: str = Depends(get_current_user)):
     """
     Returns past weekly champions, current sprint standings,
-    and identifies the 4th and 5th placed operatives tasked with sponsoring
-    the Paneer Patties Party for the champion.
+    and identifies the bottom two ranked operatives (e.g. Rank 7 and 8 in an 8-operative squad)
+    tasked with sponsoring the Paneer Patties Party for the champion.
     """
     summaries, current_week_id, current_week_label, is_sunday, seconds_until_midnight = compute_weekly_summaries(current_user_id)
 
@@ -714,7 +720,10 @@ ALLOWED_OPERATIVE_EMAILS = {
     "manas@glazing.com",
     "shivansh@glazing.com",
     "praveen@glazing.com",
-    "harshit@glazing.com"
+    "harshit@glazing.com",
+    "harsh@glazing.com",
+    "vishal@glazing.com",
+    "aditya@glazing.com"
 }
 
 _password_attempt_tracker: dict[str, list[float]] = {}
@@ -756,7 +765,7 @@ async def set_operative_password(req: SetPasswordRequest, request: Request):
     if clean_email not in ALLOWED_OPERATIVE_EMAILS:
         raise HTTPException(
             status_code=403,
-            detail="Unauthorized operative email. Access restricted strictly to the 5 squad operatives."
+            detail="Unauthorized operative email. Access restricted strictly to the 8 squad operatives."
         )
     if len(req.password) < 6:
         raise HTTPException(

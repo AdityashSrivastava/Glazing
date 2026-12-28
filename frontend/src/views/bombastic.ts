@@ -63,7 +63,7 @@ export function renderBombastic(): string {
           <div>
             <div class="text-[11px] font-mono text-rose-400 font-bold uppercase tracking-wider">High Clearance Surveillance</div>
             <h2 class="text-xl md:text-2xl font-black font-mono tracking-tight text-white mt-0.5">
-              5 Operatives Surveillance Matrix
+              8 Operatives Surveillance Matrix
             </h2>
             <p class="text-xs text-zinc-400 mt-1">
               Real-time activity radar, unmasked classified directives, and irrevocable audit enforcement authority.
@@ -89,7 +89,7 @@ export function renderBombastic(): string {
             <span class="text-[11px] font-mono text-zinc-500" id="presence-last-updated">Updating...</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="presence-grid">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="presence-grid">
             <div class="p-4 rounded-xl bg-surface/50 border border-border animate-pulse text-xs text-zinc-500 font-mono">
               Loading operative telemetry...
             </div>
@@ -382,7 +382,7 @@ export function setupBombasticLogic(navigateFn: (route: string) => void) {
         if (presenceGrid) {
           const is404 = presenceRes.reason?.message?.includes('404') || presenceRes.reason?.message?.includes('Not Found');
           presenceGrid.innerHTML = `
-            <div class="col-span-1 sm:col-span-2 lg:col-span-5 p-4 rounded-xl bg-rose-950/20 border border-rose-500/30 text-rose-400 text-xs font-mono text-center space-y-1">
+            <div class="col-span-full p-4 rounded-xl bg-rose-950/20 border border-rose-500/30 text-rose-400 text-xs font-mono text-center space-y-1">
               <div>⚠️ Telemetry link disrupted: ${escapeHtml(presenceRes.reason?.message || 'Server error')}</div>
               ${is404 ? '<div class="text-[11px] text-zinc-400">Backend on Render needs redeployment: Go to dashboard.render.com &rarr; Manual Deploy &rarr; Deploy latest commit.</div>' : ''}
             </div>
@@ -433,7 +433,7 @@ export function setupBombasticLogic(navigateFn: (route: string) => void) {
     if (!presenceGrid) return;
 
     if (operatives.length === 0) {
-      presenceGrid.innerHTML = `<div class="col-span-5 text-center text-xs font-mono text-zinc-500 py-4">No operatives detected.</div>`;
+      presenceGrid.innerHTML = `<div class="col-span-full text-center text-xs font-mono text-zinc-500 py-4">No operatives detected.</div>`;
       return;
     }
 

@@ -53,7 +53,7 @@ export function renderLanding(): string {
               </h1>
 
               <p class="text-[17px] sm:text-[19px] leading-relaxed text-body max-w-xl">
-                A high-density productivity console engineered exclusively for a closed squad of 5 operatives to foster deep work through verifiable execution, staked P2P bounties, and strict midnight IST leaderboard resets.
+                A high-density productivity console engineered exclusively for a closed squad of 8 operatives to foster deep work through verifiable execution, staked P2P bounties, and strict midnight IST leaderboard resets.
               </p>
 
               <!-- CTA Row -->
@@ -187,33 +187,45 @@ export function renderLanding(): string {
         </section>
 
         <!-- Active Squad Ticker Strip -->
-        <section class="border-y border-border/60 bg-surface/40 backdrop-blur-sm py-3 sm:py-4 relative z-10">
-          <div class="max-w-[1140px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <section class="border-y border-border/60 bg-surface/40 backdrop-blur-sm py-5 sm:py-6 relative z-10">
+          <div class="max-w-[1140px] mx-auto px-6 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-8">
             <div class="flex items-center space-x-2 text-xs font-mono text-muted uppercase tracking-wider shrink-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Squad Operatives (5/5)</span>
+              <span>Squad Operatives (8/8)</span>
             </div>
             
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-              <div class="flex items-center space-x-2 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-semibold text-primary">
-                <span class="w-6 h-6 rounded-md bg-accent/15 text-accent flex items-center justify-center font-bold text-[10px]">A</span>
-                <span>Adityash</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full lg:w-auto">
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-accent/15 text-accent flex items-center justify-center font-bold text-[10px]">A</span>
+                <span class="truncate">Adityash</span>
               </div>
-              <div class="flex items-center space-x-2 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-semibold text-primary">
-                <span class="w-6 h-6 rounded-md bg-cyan-500/15 text-cyan-500 flex items-center justify-center font-bold text-[10px]">H</span>
-                <span>Harshit</span>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-cyan-500/15 text-cyan-500 flex items-center justify-center font-bold text-[10px]">H</span>
+                <span class="truncate">Harshit</span>
               </div>
-              <div class="flex items-center space-x-2 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-semibold text-primary">
-                <span class="w-6 h-6 rounded-md bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold text-[10px]">M</span>
-                <span>Manas</span>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold text-[10px]">M</span>
+                <span class="truncate">Manas</span>
               </div>
-              <div class="flex items-center space-x-2 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-semibold text-primary">
-                <span class="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-bold text-[10px]">S</span>
-                <span>Shivansh</span>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-bold text-[10px]">S</span>
+                <span class="truncate">Shivansh</span>
               </div>
-              <div class="flex items-center space-x-2 px-3 py-1 rounded-lg bg-surface border border-border text-xs font-semibold text-primary">
-                <span class="w-6 h-6 rounded-md bg-rose-500/15 text-rose-500 flex items-center justify-center font-bold text-[10px]">P</span>
-                <span>Praveen</span>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-rose-500/15 text-rose-500 flex items-center justify-center font-bold text-[10px]">P</span>
+                <span class="truncate">Praveen</span>
+              </div>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-violet-500/15 text-violet-500 flex items-center justify-center font-bold text-[10px]">H</span>
+                <span class="truncate">Harsh</span>
+              </div>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-sky-500/15 text-sky-500 flex items-center justify-center font-bold text-[10px]">V</span>
+                <span class="truncate">Vishal</span>
+              </div>
+              <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-primary min-w-0 sm:min-w-[132px]">
+                <span class="w-6 h-6 shrink-0 rounded-md bg-orange-500/15 text-orange-500 flex items-center justify-center font-bold text-[10px]">A</span>
+                <span class="truncate">Aditya</span>
               </div>
             </div>
           </div>
@@ -336,7 +348,7 @@ export function renderLanding(): string {
                   </div>
 
                   <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs text-emerald-500">
-                    <span class="font-semibold">All 5 Operatives checked in today</span>
+                    <span class="font-semibold">All 8 Operatives checked in today</span>
                     <span class="font-mono text-[11px] font-bold">100% SQUAD ATTENDANCE</span>
                   </div>
                 </div>
@@ -635,11 +647,11 @@ export function renderLanding(): string {
           <div class="col-span-2 md:col-span-1 space-y-3">
              <span class="font-extrabold text-primary text-xl tracking-tight block">GLAZING</span>
              <p class="text-body text-xs leading-relaxed max-w-xs">
-               Private high-density productivity matrix for 5 squad operatives. Resets nightly at midnight IST.
+               Private high-density productivity matrix for 8 squad operatives. Resets nightly at midnight IST.
              </p>
              <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-mono">
                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-               <span>5/5 Operatives Active</span>
+               <span>8/8 Operatives Active</span>
              </div>
           </div>
 
@@ -695,6 +707,21 @@ export function renderLanding(): string {
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                 <span class="text-primary font-semibold">Adityash</span>
                 <span class="text-muted">(Lead Dev)</span>
+              </li>
+              <li class="flex items-center space-x-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>
+                <span class="text-primary font-semibold">Harsh</span>
+                <span class="text-muted">(Operative)</span>
+              </li>
+              <li class="flex items-center space-x-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                <span class="text-primary font-semibold">Vishal</span>
+                <span class="text-muted">(Operative)</span>
+              </li>
+              <li class="flex items-center space-x-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                <span class="text-primary font-semibold">Aditya</span>
+                <span class="text-muted">(Operative)</span>
               </li>
             </ul>
           </div>

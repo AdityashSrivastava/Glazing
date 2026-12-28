@@ -6,7 +6,7 @@
 ---
 
 ## 1. Authentication Architecture (Closed Loop)
-Since Glazing is strictly for 5 users (Adityash, Manas, Shivansh, Praveen, Harshit), there is **no public registration**. 
+Since Glazing is strictly for 8 users (Adityash, Manas, Shivansh, Praveen, Harshit, Harsh, Vishal, Aditya), there is **no public registration**. 
 
 *   **Account Creation:** Accounts are manually created in the Supabase Dashboard by the admin. 
 *   **The Auth Flow:**

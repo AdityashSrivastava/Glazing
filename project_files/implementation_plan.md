@@ -25,7 +25,7 @@ Always test API endpoints (using mock data if necessary) before building the fro
     *   Apply all Row Level Security (RLS) policies.
     *   Create the `proof_uploads` storage bucket.
 3.  **Seed Users:**
-    *   Manually create the 5 user accounts (Adityash, Manas, Shivansh, Praveen, Harshit) via the Supabase Auth Dashboard. 
+    *   Manually create the 8 user accounts (Adityash, Manas, Shivansh, Praveen, Harshit, Harsh, Vishal, Aditya) via the Supabase Auth Dashboard. 
     *   Ensure their UUIDs correctly populate the public `users` table via a Supabase Auth trigger (or manual insertion).
 
 ## Sprint 2: The FastAPI Core & Gamification Engine

@@ -189,7 +189,7 @@ async def get_squad_presence(
 ):
     """
     Returns live presence, online state, current active route, and active timer
-    for all 5 operatives. Accessible exclusively by Adityash.
+    for all 8 operatives. Accessible exclusively by Adityash.
     """
     now_ist = datetime.now(IST)
     user_map = get_cached_user_map()

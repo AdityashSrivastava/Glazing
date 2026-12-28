@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD): Glazing
 **Document Version:** 2.0 (Expanded)
 **Project Name:** Glazing
-**Target Audience:** Adityash, Manas, Shivansh, Praveen, and Harshit.
+**Target Audience:** Adityash, Manas, Shivansh, Praveen, Harshit, Harsh, Vishal, and Aditya.
 
 ---
 
@@ -11,10 +11,10 @@
 Unlike traditional productivity tools, Glazing is built on the concept of a continuous "race." It combines long-term goal tracking with daily execution, utilizing a point-based leaderboard system that resets dynamically. The platform assumes high trust but enforces strict accountability through evidence uploads and time-estimation accuracy.
 
 ## 2. User Roles & Authentication
-*   **Target Users:** Exactly 5 pre-defined users (`Adityash`, `Manas`, `Shivansh`, `Praveen`, `Harshit`). 
+*   **Target Users:** Exactly 8 pre-defined users (`Adityash`, `Manas`, `Shivansh`, `Praveen`, `Harshit`, `Harsh`, `Vishal`, `Aditya`). 
 *   **Authentication Model:** Closed-loop authentication. There is no public registration, no "forgot password" flow, and no onboarding. Accounts are manually seeded into the database (via Supabase Auth) by the administrator.
 *   **Permissions & Covert Tier:**
-    *   **Standard Operatives:** All 5 users have equal peer permissions on the standard dashboard.
+    *   **Standard Operatives:** All 8 users have equal peer permissions on the standard dashboard.
     *   **The Covert Overseer (`misterbombastic`):** A stealth high-clearance operative persona ("One Above All") accessible **exclusively** by the `Adityash` operative (`adityash@glazing.com`). No other operative knows this overseer exists or who controls it.
 
 ## 3. Core Functional Requirements (Features)
@@ -41,7 +41,7 @@ The system differentiates between Macro (Goals) and Micro (Tasks) achievements.
     *   This triggers a visual indicator on the dashboard (e.g., a pulsating green dot next to their avatar) so peers know they are actively working.
 *   **Real-time Presence & Activity Telemetry:**
     *   Integrates both 30-second heartbeat polling and Supabase Realtime presence channels.
-    *   Tracks when any of the 5 operatives open Glazing, recording live online status, active view, and last-seen timestamps without interrupting the standard user flow.
+    *   Tracks when any of the 8 operatives open Glazing, recording live online status, active view, and last-seen timestamps without interrupting the standard user flow.
 *   **Completion Workflow (The Pop-up):**
     *   When a user clicks "Finish" on a task, a mandatory modal appears.
     *   **Input 1 (Required):** `Actual Hours Spent`. The user logs the realistic time it took.
@@ -72,7 +72,7 @@ The system differentiates between Macro (Goals) and Micro (Tasks) achievements.
     *   Enforces hard backend session verification: `current_user.email == 'adityash@glazing.com'`. All other users receive an immediate silent redirect/403 with no visual trace of the overseer route.
     *   Completely separate dedicated interface: dark tactical overseer cockpit with real-time squad surveillance radar, classified directive inspector, and audit intervention controls.
 *   **Surveillance & Unmasked Telemetry:**
-    *   Live activity status and tab presence of all 5 operatives (Online, Idle, Last Seen, Current View).
+    *   Live activity status and tab presence of all 8 operatives (Online, Idle, Last Seen, Current View).
     *   Unmasked view of all tasks, including Classified Directives (original titles, category, actual hours, and proof URLs/screenshots).
     *   Automated proof verification flags for suspicious or placeholder submissions.
 *   **Overseer Audit & Override Authority:**
@@ -104,5 +104,5 @@ The system differentiates between Macro (Goals) and Micro (Tasks) achievements.
 
 ## 7. Assumptions & Constraints
 *   Users will not maliciously attempt to hack the point system (e.g., logging 15 hours for a 1-hour task), as social accountability and the "Proof of Work" check prevent this.
-*   Supabase free tier limits are sufficient for 5 users.
+*   Supabase free tier limits are sufficient for 8 users.
 *   Image uploads (proof) will be compressed to save storage space.

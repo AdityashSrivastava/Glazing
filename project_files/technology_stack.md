@@ -36,7 +36,7 @@ The backend acts as the secure intermediary between the frontend and Supabase.
 *   **Data Validation:** Pydantic v2 (Strict typing for request payloads and response models).
 *   **Authentication Validation:** `python-jose` (To decode and verify the Supabase JWT signature before processing any request).
 *   **Database Client:** `supabase` (Official `supabase-py` package) or `httpx` for direct Supabase REST API calls if preferred for async performance.
-*   **Timezone Enforcement:** `pytz` or Python 3.9+ `zoneinfo`. **Mandatory:** The backend must explicitly convert and evaluate all timestamps against `Asia/Kolkata` (IST) to ensure the 12:00 AM daily resets happen at the correct local time for the 5 users.
+*   **Timezone Enforcement:** `pytz` or Python 3.9+ `zoneinfo`. **Mandatory:** The backend must explicitly convert and evaluate all timestamps against `Asia/Kolkata` (IST) to ensure the 12:00 AM daily resets happen at the correct local time for the 8 users.
 *   **CORS:** FastAPI `CORSMiddleware` must be configured to allow requests from the Next.js frontend origin (e.g., `http://localhost:3000` during dev).
 
 ---

@@ -65,7 +65,7 @@ The application follows a strict, authenticated-only routing structure.
 1.  **Stealth Activation:** Adityash logs in as `adityash@glazing.com`. Presses `Ctrl+Shift+B` or navigates to `#/bombastic`.
 2.  **Security Verification:** Client checks `session.user.email === 'adityash@glazing.com'`. Frontend renders the distinct Misterbombastic Surveillance HUD.
 3.  **Live Telemetry Surveillance:**
-    *   Misterbombastic sees real-time presence indicators for all 5 operatives (Online/Offline, Heartbeat latency, current route, active focus sessions).
+    *   Misterbombastic sees real-time presence indicators for all 8 operatives (Online/Offline, Heartbeat latency, current route, active focus sessions).
     *   All tasks—including private/classified directives—are presented **unmasked** with direct proof-of-work inspection and AI fraud heuristics.
 4.  **Audit Actions & Overrides:**
     *   *Revoke Gym Check-in:* If an operative falsely claimed the daily gym checkpoint, click "Revoke Gym". Prompts for reason. Backend deletes/marks checkpoint task, deducts 5 points from user's lifetime and snapshot totals, and recalculates streak.
@@ -80,7 +80,7 @@ The application follows a strict, authenticated-only routing structure.
     *   *Title:* `⚖️ MISTERBOMBASTIC VERDICT`
     *   *Message:* Details the specific action taken (e.g., "Gym Check-in Revoked" or "Task Invalidated"), the points deducted, and the Overseer's written reason.
     *   Operative must click "Accept Verdict & Repent" to acknowledge.
-2.  **Squad Feed Shaming:** A broadcast entry appears on the central Activity Feed for all 5 operatives:
+2.  **Squad Feed Shaming:** A broadcast entry appears on the central Activity Feed for all 8 operatives:
     *   *"⚖️ Misterbombastic has judged [Operative Name] — [Action]: [Reason]"*
     *   Instills peer pressure and deters fraudulent logging while keeping Adityash's identity entirely anonymous.
 
@@ -91,7 +91,7 @@ The application follows a strict, authenticated-only routing structure.
 1.  **Trigger:** A CRON job or background worker configured to fire precisely at 12:00 AM Indian Standard Time (IST).
 2.  **Backend Action (FastAPI/DB):**
     *   Executes a SQL transaction.
-    *   Reads the current daily points for all 5 users.
+    *   Reads the current daily points for all 8 users.
     *   Inserts these records into the `daily_snapshots` table (User ID, Date, Points).
     *   *(Optional)* Any tasks still marked `IN_PROGRESS` or `PENDING` at midnight are automatically marked as `EXPIRED` or rolled over to the next day with a point penalty.
 3.  **Client Action:** If a user is actively looking at the dashboard at 12:00 AM, the daily leaderboard zeroes out instantly, and the previous day's winner is displayed in a "Yesterday's MVP" banner.

@@ -8,7 +8,7 @@ web
 
 ## Users
 
-A dedicated closed-loop squad of 5 high-performing engineers and students (`Adityash`, `Manas`, `Shivansh`, `Praveen`, `Harshit`). They need transparent, peer-driven daily accountability across technical studies, software engineering, and physical conditioning.
+A dedicated closed-loop squad of 8 high-performing engineers and students (`Adityash`, `Manas`, `Shivansh`, `Praveen`, `Harshit`, `Harsh`, `Vishal`, `Aditya`). They need transparent, peer-driven daily accountability across technical studies, software engineering, and physical conditioning.
 
 ## Product Purpose
 
@@ -21,7 +21,7 @@ A closed-loop, peer-pressured productivity matrix combining hard deliverables wi
 ## Operating Context
 
 - **Daily Ritual**: Tasks are initiated during the workday, tracked with integrated Pomodoro/stopwatch timers, completed with proof-of-work, and locked in before the strict 12:00 AM IST midnight freeze.
-- **Weekly Sprint**: Runs Monday through Sunday 23:59:59 IST. The weekly champion earns bragging rights, while 4th and 5th place operatives fulfill the "Paneer Patties Party Protocol".
+- **Weekly Sprint**: Runs Monday through Sunday 23:59:59 IST. The weekly champion earns bragging rights, while the bottom two operatives (7th and 8th place) fulfill the "Paneer Patties Party Protocol".
 - **Environment**: Desktop web browser during work/study sessions, accessible via local Vite server or deployed Vercel/Render stack.
 
 ## Capabilities and Constraints
@@ -41,7 +41,7 @@ A closed-loop, peer-pressured productivity matrix combining hard deliverables wi
 ## Evidence on Hand
 
 - Fully functional Single Page Application (`/frontend`) with views for Activity Feed, Leaderboards, Macro Goals, Pomodoro Focus Timer, Competency Analytics, and Bounty Board.
-- Live database schema supporting 5 operatives, persistent daily/weekly historical logs, and storage buckets for proof artifacts.
+- Live database schema supporting 8 operatives, persistent daily/weekly historical logs, and storage buckets for proof artifacts.
 
 ## Product Principles
 
