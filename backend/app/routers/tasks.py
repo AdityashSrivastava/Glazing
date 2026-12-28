@@ -219,13 +219,15 @@ _stats_cache_time: float = 0.0
 _cached_stats: Optional[TaskFeedStats] = None
 
 _users_cache_time: float = 0.0
-# Harsh, Vishal, and Aditya are merged dynamically from public.users once seeded in Supabase.
 KNOWN_SQUAD_MEMBERS = {
     "3bc1639a-148d-42c3-9dc2-ba6d84547ba1": "Adityash",
     "cd06e10c-cb1e-4ac4-a8e4-c1dcca5df973": "Manas",
     "d97c27ee-0548-4a4f-b485-79f974fb6bd1": "Shivansh",
     "4b4bb28a-7938-468b-b6dd-e7159c96b515": "Praveen",
-    "18baa0cd-2063-4aca-93f8-73cdf97cdd95": "Harshit"
+    "18baa0cd-2063-4aca-93f8-73cdf97cdd95": "Harshit",
+    "a0fdc226-4423-44ec-85f4-bcca163194ca": "Harsh",
+    "9941bcfd-cba8-4ad8-9e8d-1d0c69e2d051": "Vishal",
+    "e24453fa-88ed-42dc-bd68-8dc1917ea1e1": "Aditya"
 }
 
 def get_cached_user_map() -> dict[str, str]:

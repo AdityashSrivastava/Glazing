@@ -20,6 +20,11 @@ import traceback
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+REQUIRED_PROD_ORIGINS = [
+    "https://glazing-lac.vercel.app",
+    "https://glazingg.vercel.app",
+]
+
 # Allow Vite frontend and deployed domains to communicate with FastAPI
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
@@ -28,15 +33,17 @@ if not allowed_origins:
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
-        "https://glazing-lac.vercel.app"
+        *REQUIRED_PROD_ORIGINS,
     ]
-elif "https://glazing-lac.vercel.app" not in allowed_origins:
-    allowed_origins.append("https://glazing-lac.vercel.app")
+else:
+    for origin in REQUIRED_PROD_ORIGINS:
+        if origin not in allowed_origins:
+            allowed_origins.append(origin)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://glazing(-[a-z0-9-]+)?\.vercel\.app$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://glazingg?(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

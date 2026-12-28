@@ -791,6 +791,22 @@ async def set_operative_password(req: SetPasswordRequest, request: Request):
                 detail="Operative account not found or unprovisioned. Initial provisioning is strictly restricted to squad administrators."
             )
 
+        user_meta = dict(user.user_metadata or {})
+        needs_password_setup = bool(user_meta.get("needs_password_setup"))
+
+        if needs_password_setup:
+            # First-time provisioning: operative chooses their own password once, then lock it down
+            user_meta["needs_password_setup"] = False
+            db.auth.admin.update_user_by_id(
+                user.id,
+                {"password": req.password, "user_metadata": user_meta}
+            )
+            _clear_failed_password_attempts(client_ip, clean_email)
+            return {
+                "status": "success",
+                "message": f"Initial password set successfully for {clean_email}."
+            }
+
         # Existing operative account: must provide current password to prevent unauthorized takeover
         if not req.current_password or not req.current_password.strip():
             _record_failed_password_attempt(client_ip, clean_email)

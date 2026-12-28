@@ -238,6 +238,48 @@ def test_overseer_rejects_new_operatives_including_aditya():
     print("[PASS] Overseer access strictly blocks Aditya/Harsh/Vishal/Harshit and allows only Adityash")
 
 
+def test_first_time_password_setup_clears_flag_then_requires_current():
+    captured = {}
+    pending_user = SimpleNamespace(
+        id="new-op-id",
+        email="harsh@glazing.com",
+        user_metadata={"display_name": "Harsh", "needs_password_setup": True},
+    )
+
+    def _update(uid, payload):
+        captured["uid"] = uid
+        captured["payload"] = payload
+        pending_user.user_metadata = payload["user_metadata"]
+
+    fake_db = SimpleNamespace(
+        auth=SimpleNamespace(
+            admin=SimpleNamespace(
+                list_users=lambda: [pending_user],
+                update_user_by_id=_update,
+            )
+        )
+    )
+    client = TestClient(app)
+    users_router._password_attempt_tracker.clear()
+    with patch.object(users_router, "db", fake_db):
+        # First-time setup succeeds without current_password and clears flag
+        r1 = client.post(
+            "/api/users/set-password",
+            json={"email": "harsh@glazing.com", "password": "chosen-by-harsh-123"},
+        )
+        assert r1.status_code == 200, r1.text
+        assert captured["payload"]["user_metadata"]["needs_password_setup"] is False
+
+        # Second attempt without current_password is now blocked with 400
+        r2 = client.post(
+            "/api/users/set-password",
+            json={"email": "harsh@glazing.com", "password": "another-password-456"},
+        )
+        assert r2.status_code == 400, r2.text
+    users_router._password_attempt_tracker.clear()
+    print("[PASS] One-time password setup works without current_password and locks itself immediately")
+
+
 if __name__ == "__main__":
     test_allowed_operative_emails()
     test_create_users_seed_list()
@@ -246,4 +288,5 @@ if __name__ == "__main__":
     test_weekly_party_duty_dynamic_bottom_two_for_5_operatives()
     test_weekly_party_duty_edge_cases()
     test_overseer_rejects_new_operatives_including_aditya()
+    test_first_time_password_setup_clears_flag_then_requires_current()
     print("\nALL 8-OPERATIVE SQUAD CURATION TESTS PASSED!")
