@@ -4,38 +4,14 @@ import { renderNavbar, setupNavbarLogic } from './components/navbar';
 
 export function renderAnalytics(): string {
   return `
-    <div class="min-h-screen bg-bg flex flex-col">
+    <div class="min-h-screen ios-canvas flex flex-col">
       ${renderNavbar('analytics')}
 
       <!-- Main Content -->
-      <main class="flex-1 w-full max-w-[1240px] mx-auto p-6 md:p-10 space-y-8">
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 page-fade-in">
         
-        <!-- Header Banner -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[11px] font-mono uppercase tracking-wider mb-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
-              <span>Operative Telemetry // Matrix v2.0</span>
-            </div>
-            <h2 class="text-3xl md:text-4xl font-bold text-primary tracking-tight">Skill Matrix Radar</h2>
-            <p class="text-body text-sm mt-1">Multi-domain competency tracking and objective mastery distribution.</p>
-          </div>
-
-          <!-- Top Stats Pill Cards -->
-          <div class="flex items-center gap-3">
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div class="text-[10px] font-mono text-muted uppercase tracking-wider">Total Points Logged</div>
-              <div id="kpi-total-points" class="text-xl font-bold text-accent font-mono mt-0.5">--</div>
-            </div>
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div class="text-[10px] font-mono text-muted uppercase tracking-wider">Primary Discipline</div>
-              <div id="kpi-top-domain" class="text-xl font-bold text-primary font-mono mt-0.5">--</div>
-            </div>
-          </div>
-        </div>
-
         <!-- 2-Column Bento Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           
           <!-- Left Column: Radar Chart Box (7 cols) -->
           <div class="lg:col-span-7 theme-card p-6 md:p-8 flex flex-col justify-between relative overflow-hidden">
@@ -75,8 +51,20 @@ export function renderAnalytics(): string {
           </div>
 
           <!-- Right Column: Domain Proficiency Breakdown (5 cols) -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="theme-card p-6 md:p-7">
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Inline Compact KPI Pills -->
+            <div class="grid grid-cols-2 gap-3 font-mono">
+              <div class="ios-glass px-4 py-3 text-left">
+                <div class="text-[10px] text-body uppercase tracking-wider opacity-75">Total Points</div>
+                <div id="kpi-total-points" class="text-lg font-bold tabular-nums text-[#6c96a8] mt-0.5">--</div>
+              </div>
+              <div class="ios-glass px-4 py-3 text-left">
+                <div class="text-[10px] text-body uppercase tracking-wider opacity-75">Primary Discipline</div>
+                <div id="kpi-top-domain" class="text-sm font-bold text-primary mt-1 truncate">--</div>
+              </div>
+            </div>
+
+            <div class="theme-card p-5 md:p-6">
               <div class="flex items-center justify-between pb-4 mb-5 border-b border-border/70">
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-primary flex items-center gap-2">
                   <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">

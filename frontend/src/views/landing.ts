@@ -2,30 +2,33 @@ import { warmupBackend } from '../api';
 
 export function renderLanding(): string {
   return `
-    <div class="min-h-screen bg-bg flex flex-col font-sans overflow-x-hidden selection:bg-accent/20 selection:text-accent">
+    <div class="min-h-screen ios-canvas flex flex-col font-sans overflow-x-hidden selection:bg-[#6c96a8]/30 selection:text-primary">
       
-      <!-- Sticky Frosted Header -->
-      <header class="fixed top-0 z-50 w-full h-[64px] backdrop-blur-xl bg-white/80 dark:bg-[#09090b]/80 border-b border-border flex items-center transition-all duration-300">
-        <div class="max-w-[1140px] w-full mx-auto px-6 flex items-center justify-between">
-          <a href="#" class="text-xl font-extrabold tracking-tight text-primary hover:text-accent transition-colors">
+      <!-- Floating iOS Glass Header -->
+      <header class="fixed top-3.5 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+        <div class="max-w-[1140px] w-full mx-auto h-[54px] px-4 sm:px-5 rounded-full ios-glass flex items-center justify-between pointer-events-auto">
+          <a href="#" class="text-[17px] font-extrabold tracking-tight text-primary hover:opacity-80 transition-opacity">
             GLAZING
           </a>
           
-          <div class="flex items-center space-x-3 sm:space-x-4">
+          <div class="flex items-center gap-2 sm:gap-2.5">
              <button
                type="button"
                id="dark-mode-toggle"
-               class="text-primary hover:text-accent p-2 rounded-full transition-colors focus:outline-none focus:ring-1 focus:ring-accent/40"
-               title="Toggle Dark Mode"
-               aria-label="Toggle Dark Mode"
+               class="ios-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer"
+               title="Toggle theme"
+               aria-label="Toggle theme"
              >
-               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+               <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+               </svg>
+               <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                </svg>
              </button>
              <button
                id="nav-sign-in-btn"
-               class="btn-primary text-[13px] font-semibold py-2 px-5 shadow-sm hover:shadow-md flex items-center"
+               class="btn-tactile h-9 rounded-full text-[13px] font-semibold px-4 bg-[#2e434f] hover:bg-[#3a5463] dark:bg-[#6c96a8] dark:hover:bg-[#7da6b8] text-[#fbe1b5] dark:text-[#101a21] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] flex items-center cursor-pointer transition-all"
              >
                Sign in <span class="ml-1.5 opacity-80">&rarr;</span>
              </button>
@@ -37,42 +40,42 @@ export function renderLanding(): string {
       <main class="flex-1 w-full relative">
         
         <!-- Hero Section -->
-        <section id="leaderboard-preview" class="relative pt-20 pb-12 sm:pt-24 sm:pb-16 md:pt-24 md:pb-20 overflow-hidden">
-          <!-- Animated Background Mesh & Glows -->
-          <div class="absolute inset-0 bg-stripe-mesh z-0 opacity-80 pointer-events-none"></div>
-          <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-accent/15 dark:bg-accent/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
-          <div class="absolute top-1/3 left-1/4 w-[350px] h-[250px] bg-cyan-500/10 rounded-full blur-[90px] pointer-events-none z-0"></div>
+        <section id="leaderboard-preview" class="relative pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-28 md:pb-20 overflow-hidden">
+          <!-- Soft Ambient Coastal Glows (no hard mesh seam) -->
+          <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-[#6c96a8]/14 dark:bg-[#6c96a8]/18 rounded-full blur-[120px] pointer-events-none z-0"></div>
+          <div class="absolute top-1/3 left-1/4 w-[350px] h-[250px] bg-[#8da249]/12 dark:bg-[#8da249]/12 rounded-full blur-[100px] pointer-events-none z-0"></div>
 
           <div class="relative z-10 max-w-[1140px] mx-auto px-6 flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
             
             <!-- Hero Copy -->
-            <div class="lg:w-1/2 text-left space-y-6">
+            <div class="lg:w-1/2 text-left space-y-5">
 
-              <h1 class="text-[44px] sm:text-[56px] lg:text-[62px] leading-[1.05] font-extrabold text-primary tracking-[-0.035em]">
-                Gamified accountability through <span class="text-gradient">peer pressure.</span>
+              <h1 class="text-[38px] sm:text-[48px] lg:text-[52px] leading-[1.08] font-bold text-primary tracking-[-0.03em]">
+                Track the work.<br />
+                Keep score <span class="text-[#4a7688] dark:text-[#6c96a8]">together.</span>
               </h1>
 
-              <p class="text-[17px] sm:text-[19px] leading-relaxed text-body max-w-xl">
-                A high-density productivity console engineered exclusively for a closed squad of 8 operatives to foster deep work through verifiable execution, staked P2P bounties, and strict midnight IST leaderboard resets.
+              <p class="text-[15px] sm:text-[17px] leading-[1.6] text-body max-w-md">
+                Daily accountability for a private squad of 8. Log hours, verify proof, stake points, and reset at midnight IST.
               </p>
 
               <!-- CTA Row -->
-              <div class="flex flex-wrap items-center gap-4 pt-2">
+              <div class="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   id="hero-start-btn"
-                  class="btn-primary text-[15px] font-semibold py-3 px-7 shadow-lg hover:shadow-accent/25 flex items-center transition-all"
+                  class="rounded-full text-sm font-semibold py-2.5 px-6 bg-[#2e434f] hover:bg-[#3a5463] text-[#fbe1b5] dark:bg-[#6c96a8] dark:hover:bg-[#7ba6b8] dark:text-[#101a21] shadow-sm transition-all active:scale-95 flex items-center cursor-pointer"
                 >
                   Enter Cockpit <span class="ml-2">&rarr;</span>
                 </button>
                 <a
                   href="#mechanics-simulator"
-                  class="btn-ghost text-[14px] font-semibold py-3 px-6 border border-border/80 hover:border-accent/40 rounded-full flex items-center"
+                  class="ios-btn-glass text-sm font-medium py-2.5 px-5 flex items-center"
                 >
-                  <svg class="w-4 h-4 mr-2 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg class="w-4 h-4 mr-2 text-[#4a7688] dark:text-[#6c96a8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Simulate Engine
+                  Try Scoring
                 </a>
               </div>
 
@@ -109,7 +112,7 @@ export function renderLanding(): string {
               >
                 <!-- Main Leaderboard Card (Transparent Frosted Glass Cockpit: Vague Silhouette Through-Glow) -->
                 <div
-                  class="w-full bg-white/80 dark:bg-[#121217]/75 backdrop-blur-md rounded-2xl border border-black/10 dark:border-white/15 p-5 sm:p-6 shadow-2xl relative space-y-3.5 transition-all duration-300"
+                  class="w-full ios-glass p-5 sm:p-6 shadow-2xl relative space-y-3.5 transition-all duration-300"
                   style="transform: translateZ(25px);"
                 >
                   <div class="flex justify-between items-center border-b border-border/60 pb-3">
@@ -172,7 +175,7 @@ export function renderLanding(): string {
 
                   <!-- Floating Micro Badge -->
                   <div
-                    class="absolute -bottom-3.5 right-3 sm:-bottom-4 sm:right-4 bg-white/95 dark:bg-[#18181b]/95 border border-border shadow-xl rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center space-x-1.5 sm:space-x-2 text-[10px] sm:text-[11px] font-mono text-primary font-semibold backdrop-blur-md"
+                    class="absolute -bottom-3.5 right-3 sm:-bottom-4 sm:right-4 bg-[#fbf6ec]/95 dark:bg-[#16232c]/95 border border-[#2e434f]/15 dark:border-[#fbe1b5]/16 shadow-xl rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center space-x-1.5 sm:space-x-2 text-[10px] sm:text-[11px] font-mono text-primary font-semibold backdrop-blur-md"
                     style="transform: translateZ(35px);"
                   >
                     <span class="text-amber-500">🍔</span>
@@ -440,7 +443,7 @@ export function renderLanding(): string {
               </p>
 
               <!-- Interactive Simulator Card -->
-              <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-border dark:border-white/10 space-y-4 shadow-xl dark:shadow-none backdrop-blur-xl transition-colors">
+              <div class="p-6 ios-glass space-y-4 transition-colors">
                 <div class="text-xs font-mono font-bold text-accent uppercase tracking-wider">Interactive Multiplier Cockpit</div>
                 
                 <!-- Domain Selector Chips -->
@@ -472,7 +475,7 @@ export function renderLanding(): string {
                     max="8"
                     step="0.5"
                     value="4"
-                    class="w-full accent-[#635bff] cursor-pointer"
+                    class="w-full accent-[#6c96a8] cursor-pointer"
                   />
                   <div class="flex justify-between text-[10px] text-muted font-mono mt-1">
                     <span>1.0h</span>
@@ -484,11 +487,11 @@ export function renderLanding(): string {
                 <!-- Checkbox Toggles -->
                 <div class="grid grid-cols-2 gap-3 pt-1">
                   <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-surface dark:bg-white/5 border border-border dark:border-white/10 cursor-pointer hover:bg-surface/80 dark:hover:bg-white/10 transition-colors">
-                    <input type="checkbox" id="sim-proof-check" checked class="w-4 h-4 accent-[#635bff] rounded" />
+                    <input type="checkbox" id="sim-proof-check" checked class="w-4 h-4 accent-[#6c96a8] rounded" />
                     <span class="text-xs font-semibold text-primary">Proof of Work (+5)</span>
                   </label>
                   <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-surface dark:bg-white/5 border border-border dark:border-white/10 cursor-pointer hover:bg-surface/80 dark:hover:bg-white/10 transition-colors">
-                    <input type="checkbox" id="sim-gym-check" checked class="w-4 h-4 accent-[#10b981] rounded" />
+                    <input type="checkbox" id="sim-gym-check" checked class="w-4 h-4 accent-[#8da249] rounded" />
                     <span class="text-xs font-semibold text-primary">Gym Protocol (+5)</span>
                   </label>
                 </div>
@@ -508,7 +511,7 @@ export function renderLanding(): string {
 
             <!-- Right Syntax Highlighted Execution Engine -->
             <div class="lg:w-1/2 w-full">
-              <div class="rounded-2xl border border-border dark:border-white/15 bg-[#090d16] dark:bg-[#011627] shadow-2xl p-6 font-mono text-[13px] leading-relaxed overflow-x-auto text-[#d6deeb] transition-colors">
+              <div class="rounded-2xl border border-[#2e434f]/25 dark:border-[#fbe1b5]/15 bg-[#121d24] shadow-2xl p-6 font-mono text-[13px] leading-relaxed overflow-x-auto text-[#fbe1b5] transition-colors">
                 
                 <!-- Terminal Header -->
                 <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">

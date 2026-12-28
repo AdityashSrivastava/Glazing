@@ -28,6 +28,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 PRESENCE_FILE = os.path.join(DATA_DIR, "presence.json")
 VERDICTS_FILE = os.path.join(DATA_DIR, "verdicts.json")
+REPORTS_FILE = os.path.join(DATA_DIR, "reports.json")
 
 os.makedirs(DATA_DIR, exist_ok=True)
 
@@ -36,9 +37,10 @@ os.makedirs(DATA_DIR, exist_ok=True)
 # -------------------------------------------------------------
 _in_memory_presence: Dict[str, Dict[str, Any]] = {}
 _in_memory_verdicts: List[Dict[str, Any]] = []
+_in_memory_reports: List[Dict[str, Any]] = []
 
 def _load_local_data():
-    global _in_memory_presence, _in_memory_verdicts
+    global _in_memory_presence, _in_memory_verdicts, _in_memory_reports
     if os.path.exists(PRESENCE_FILE):
         try:
             with open(PRESENCE_FILE, "r", encoding="utf-8") as f:
@@ -51,8 +53,21 @@ def _load_local_data():
                 _in_memory_verdicts = json.load(f)
         except Exception:
             _in_memory_verdicts = []
+    if os.path.exists(REPORTS_FILE):
+        try:
+            with open(REPORTS_FILE, "r", encoding="utf-8") as f:
+                _in_memory_reports = json.load(f)
+        except Exception:
+            _in_memory_reports = []
 
 _load_local_data()
+
+def _save_local_reports():
+    try:
+        with open(REPORTS_FILE, "w", encoding="utf-8") as f:
+            json.dump(_in_memory_reports, f, indent=2, default=str)
+    except Exception as e:
+        print(f"Failed to save local reports: {e}")
 
 def _save_local_presence():
     try:
@@ -669,3 +684,168 @@ async def get_verdicts_feed(
         pass
     unack = [v for v in _in_memory_verdicts if not v.get("acknowledged")]
     return _enrich_verdict_records(unack[:20])
+
+
+# -------------------------------------------------------------
+# 4. Member Reports to Mr. Bombastic (All Authenticated Users)
+# -------------------------------------------------------------
+class CreateTaskReportRequest(BaseModel):
+    task_id: str = Field(..., min_length=1, max_length=100)
+    reason: str = Field(..., min_length=3, max_length=600)
+
+
+class ResolveReportRequest(BaseModel):
+    status: str = Field(..., pattern="^(RESOLVED|DISMISSED)$")
+
+
+@router.post("/api/reports")
+async def create_task_report(
+    payload: CreateTaskReportRequest,
+    current_user_id: str = Depends(get_current_user)
+):
+    """
+    Allows any authenticated squad member to report another member's completed
+    task to Mr. Bombastic if it was marked completed without actually being done.
+    """
+    global _in_memory_reports
+
+    reason = payload.reason.strip()
+    if len(reason) < 3:
+        raise HTTPException(status_code=400, detail="Please provide a brief reason for the report.")
+
+    task_res = db.table("tasks").select("id, user_id, title, status, points_earned, actual_hours, estimated_hours, is_private").eq("id", payload.task_id).execute()
+    if not task_res.data:
+        raise HTTPException(status_code=404, detail="Task not found.")
+
+    task = task_res.data[0]
+    target_user_id = str(task.get("user_id"))
+
+    if target_user_id == str(current_user_id):
+        raise HTTPException(status_code=400, detail="You cannot report your own task.")
+
+    if task.get("status") != "COMPLETED":
+        raise HTTPException(status_code=400, detail="Only completed tasks can be reported to Mr. Bombastic.")
+
+    # Prevent duplicate OPEN report from the same reporter for the same task
+    existing = next(
+        (
+            r for r in _in_memory_reports
+            if r.get("task_id") == payload.task_id
+            and r.get("reporter_id") == str(current_user_id)
+            and r.get("status") == "OPEN"
+        ),
+        None,
+    )
+    if existing:
+        raise HTTPException(status_code=409, detail="You already have an open report for this task.")
+
+    user_map = get_cached_user_map()
+    now_iso = datetime.now(IST).isoformat()
+    report = {
+        "id": str(uuid.uuid4()),
+        "reporter_id": str(current_user_id),
+        "reporter_name": user_map.get(str(current_user_id), "Member"),
+        "target_user_id": target_user_id,
+        "target_user_name": user_map.get(target_user_id, "Member"),
+        "task_id": str(task["id"]),
+        "task_title": task.get("title") or "Task",
+        "task_points": int(task.get("points_earned") or 0),
+        "task_actual_hours": task.get("actual_hours"),
+        "task_estimated_hours": task.get("estimated_hours"),
+        "reason": reason,
+        "status": "OPEN",
+        "created_at": now_iso,
+        "resolved_at": None,
+    }
+
+    _in_memory_reports.insert(0, report)
+    if len(_in_memory_reports) > 200:
+        _in_memory_reports = _in_memory_reports[:200]
+    _save_local_reports()
+
+    try:
+        db.table("reports").insert({
+            "id": report["id"],
+            "reporter_id": report["reporter_id"],
+            "target_user_id": report["target_user_id"],
+            "task_id": report["task_id"],
+            "reason": report["reason"],
+            "status": "OPEN",
+            "created_at": now_iso,
+        }).execute()
+    except Exception:
+        # Optional Supabase table may not exist yet; local JSON persistence is active.
+        pass
+
+    return report
+
+
+@router.get("/api/admin/reports")
+async def get_admin_reports(
+    _admin_id: str = Depends(verify_overseer_access)
+):
+    """
+    Returns all task reports submitted by members for Mr. Bombastic's review.
+    """
+    user_map = get_cached_user_map()
+
+    def _enrich(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        enriched = []
+        for r in rows:
+            item = dict(r)
+            if not item.get("reporter_name"):
+                item["reporter_name"] = user_map.get(str(item.get("reporter_id")), "Member")
+            if not item.get("target_user_name"):
+                item["target_user_name"] = user_map.get(str(item.get("target_user_id")), "Member")
+            enriched.append(item)
+        return enriched
+
+    try:
+        res = db.table("reports").select("*").order("created_at", desc=True).limit(100).execute()
+        if res.data:
+            by_id = {str(r["id"]): r for r in _in_memory_reports}
+            merged = []
+            for row in res.data:
+                local = by_id.get(str(row["id"]), {})
+                merged.append({**local, **row})
+            return _enrich(merged)
+    except Exception:
+        pass
+
+    return _enrich(_in_memory_reports[:100])
+
+
+@router.patch("/api/admin/reports/{report_id}")
+async def update_report_status(
+    report_id: str,
+    payload: ResolveReportRequest,
+    _admin_id: str = Depends(verify_overseer_access)
+):
+    """
+    Marks a report as RESOLVED or DISMISSED after overseer review.
+    """
+    now_iso = datetime.now(IST).isoformat()
+    updated = None
+    for r in _in_memory_reports:
+        if str(r.get("id")) == report_id:
+            r["status"] = payload.status
+            r["resolved_at"] = now_iso
+            updated = dict(r)
+            break
+    if updated is not None:
+        _save_local_reports()
+
+    try:
+        res = db.table("reports").update({
+            "status": payload.status,
+            "resolved_at": now_iso,
+        }).eq("id", report_id).execute()
+        if not updated and res.data:
+            updated = res.data[0]
+    except Exception:
+        pass
+
+    if not updated:
+        raise HTTPException(status_code=404, detail="Report not found.")
+
+    return updated

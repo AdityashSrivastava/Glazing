@@ -53,13 +53,13 @@ let currentUserId = '';
 
 export function renderTimer(): string {
   return `
-    <div class="min-h-screen bg-bg flex flex-col selection:bg-accent selection:text-white">
+    <div class="min-h-screen ios-canvas flex flex-col selection:bg-accent selection:text-white">
       ${renderNavbar('timer')}
 
       <!-- Main Layout: 2 Columns (Timer Left, Overview & Record Right) -->
-      <main class="flex-1 w-full max-w-[1240px] mx-auto p-4 md:p-8">
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 page-fade-in">
         
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           
           <!-- LEFT / CENTER PANEL: Timer & Focus Control (7 cols) -->
           <div class="lg:col-span-7 flex flex-col items-center theme-card p-6 md:p-10 relative overflow-hidden">

@@ -198,10 +198,6 @@ export function renderMidtermModal(): string {
           </button>
         </div>
 
-        <p class="text-[9px] text-zinc-500 font-mono uppercase tracking-widest mt-2.5">
-          Glazing Sovereign Protocol // Stand Down Operative • Master Your Exams
-        </p>
-
       </div>
     </div>
   `;

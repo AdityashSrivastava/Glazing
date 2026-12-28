@@ -5,233 +5,251 @@ type AuthMode = 'signin' | 'reset';
 
 export function renderLogin(): string {
   return `
-    <div class="min-h-screen w-full flex flex-col justify-between items-center px-4 py-2 sm:px-6 sm:py-2 bg-stripe-mesh relative font-sans selection:bg-accent/20 selection:text-accent overflow-y-auto">
+    <div class="min-h-screen w-full flex flex-col justify-between px-6 py-5 sm:px-10 sm:py-6 ios-canvas relative font-sans selection:bg-accent/20 selection:text-accent overflow-y-auto page-fade-in">
       
-      <!-- Top Navigation Header (Full width across window) -->
-      <header class="w-full max-w-5xl mx-auto flex justify-between items-center py-1 sm:py-1.5 z-10 shrink-0">
-        <a href="#" id="brand-logo-link" class="text-base sm:text-lg font-extrabold tracking-tight text-primary hover:text-accent transition-colors">
+      <!-- Minimal Top Bar -->
+      <header class="w-full max-w-6xl mx-auto flex justify-between items-center z-10 shrink-0">
+        <a href="#" id="brand-logo-link" class="text-[17px] font-extrabold tracking-tight text-primary hover:opacity-80 transition-opacity">
           GLAZING
         </a>
 
-        <div class="flex items-center space-x-2 sm:space-x-3">
+        <div class="flex items-center gap-2.5">
           <button
             type="button"
             id="dark-mode-toggle"
-            class="text-primary hover:text-accent p-1.5 rounded-full transition-colors focus:outline-none focus:ring-1 focus:ring-accent/40"
-            title="Toggle Dark Mode"
-            aria-label="Toggle Dark Mode"
+            class="ios-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer"
+            title="Toggle theme"
+            aria-label="Toggle theme"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
             </svg>
           </button>
           <a
             href="#"
             id="back-to-home"
-            class="text-xs font-medium text-body hover:text-primary transition-colors flex items-center px-2.5 py-1 rounded-full hover:bg-surface/60"
+            class="ios-btn-glass text-xs font-medium flex items-center px-3.5 h-9"
           >
-            <span class="mr-1">&larr;</span> Back to home
+            <span class="mr-1.5">&larr;</span> Home
           </a>
         </div>
       </header>
 
-      <!-- Center Authentication Card (Zero scroll across all viewports, calibrated padding) -->
-      <main class="w-full flex-1 flex items-center justify-center py-1 z-10">
-        <div class="theme-card max-w-[380px] w-full !p-5 space-y-3 relative overflow-hidden shadow-2xl dark:shadow-none border border-black/5 dark:border-white/10 bg-white/95 dark:bg-[#18181b]/95 backdrop-blur-xl">
-          
-          <!-- Header Text -->
-          <div class="text-left space-y-0.5">
-            <h1 id="auth-title" class="text-lg font-bold tracking-tight text-primary">
-              Sign in
-            </h1>
-            <p id="auth-subtitle" class="text-xs text-body leading-normal">
-              Enter your credentials to access your workspace.
-            </p>
+      <!-- Editorial Asymmetric Split Layout -->
+      <main class="w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 py-8 z-10">
+        
+        <!-- Left Side: Quiet Typography & Squad Mark -->
+        <div class="lg:col-span-7 flex flex-col justify-center space-y-6 text-left max-w-xl">
+          <h2 class="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#121d24] dark:text-[#fbe1b5]">
+            Back to<br />
+            <span class="text-[#5c8597] dark:text-[#8eb9cb]">the board.</span>
+          </h2>
+          <p class="text-[15px] sm:text-base text-[#475b66] dark:text-[#b6c6cd] leading-relaxed max-w-md">
+            Sign in with your squad email to log work, check the daily standings, and settle the week.
+          </p>
+
+          <!-- Subtle Member Initials Row -->
+          <div class="flex items-center gap-3 pt-1">
+            <div class="flex -space-x-2">
+              <span class="w-8 h-8 rounded-full bg-[#2e434f] text-[#fbe1b5] dark:bg-[#6c96a8]/35 dark:text-[#fbe1b5] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">A</span>
+              <span class="w-8 h-8 rounded-full bg-[#6c96a8] text-white dark:bg-[#8da249]/40 dark:text-[#fbe1b5] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">M</span>
+              <span class="w-8 h-8 rounded-full bg-[#8da249] text-white dark:bg-[#f89254]/40 dark:text-[#fbe1b5] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">S</span>
+              <span class="w-8 h-8 rounded-full bg-[#e07b3c] text-white dark:bg-[#fbe1b5]/25 dark:text-[#fbe1b5] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">P</span>
+              <span class="w-8 h-8 rounded-full bg-[#475b66] text-[#fbe1b5] dark:bg-[#6c96a8]/25 dark:text-[#c7d5db] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">H</span>
+              <span class="w-8 h-8 rounded-full bg-[#5c8597]/25 text-[#1f2e37] dark:bg-white/10 dark:text-[#fbe1b5] text-[11px] font-mono font-bold flex items-center justify-center ring-2 ring-[#f6efe3] dark:ring-[#121d24]">+3</span>
+            </div>
+            <span class="text-xs font-medium text-[#475b66] dark:text-[#9eb3bd]">Private squad workspace</span>
           </div>
+        </div>
 
-          <!-- Reset Password Banner (Visible only in Reset mode) -->
-          <div id="reset-banner" class="hidden flex items-center justify-between p-2 rounded-lg bg-accent/10 border border-accent/20 text-xs">
-            <span class="text-primary font-semibold text-xs">Reset or Set Password</span>
-            <button
-              type="button"
-              id="cancel-reset-btn"
-              class="text-accent hover:underline font-semibold focus:outline-none text-xs"
-            >
-              Cancel
-            </button>
-          </div>
-
-          <!-- Inline Status Alerts -->
-          <div
-            id="auth-error"
-            role="alert"
-            class="hidden p-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl transition-all text-center font-medium leading-relaxed"
-          ></div>
-
-          <div
-            id="auth-success"
-            role="status"
-            class="hidden p-2 text-xs text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-xl transition-all text-center font-medium leading-relaxed"
-          ></div>
-
-          <!-- Auth Form (Pixel-perfect input heights, labels, and padding) -->
-          <form id="auth-form" class="space-y-2" novalidate>
+        <!-- Right Side: Tactile Glass Sign-in Surface -->
+        <div class="lg:col-span-5 w-full flex justify-start lg:justify-end">
+          <div class="w-full max-w-[430px] p-7 sm:p-9 rounded-[28px] space-y-6 bg-white/75 dark:bg-[#17242c]/72 backdrop-blur-2xl border border-white/80 dark:border-[#fbe1b5]/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_24px_60px_rgba(46,67,79,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_28px_68px_rgba(4,9,14,0.52)]">
             
-            <!-- Email Address -->
+            <!-- Header Text -->
             <div class="space-y-1">
-              <label for="email-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email-input"
-                required
-                autocomplete="email"
-                class="theme-input theme-input-sm font-sans text-xs text-primary w-full"
-                placeholder="name@glazing.com"
-              />
+              <h1 id="auth-title" class="text-xl font-bold tracking-tight text-[#121d24] dark:text-[#fbe1b5]">
+                Sign in
+              </h1>
+              <p id="auth-subtitle" class="text-xs text-[#4f6470] dark:text-[#9eb3bd]">
+                Use your @glazing.com account.
+              </p>
             </div>
 
-            <!-- Current Password (Reset Mode Only) -->
-            <div id="current-pwd-container" class="hidden space-y-1">
-              <div class="flex items-center justify-between">
-                <label for="current-password-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
-                  Current password
-                </label>
-                <span class="text-[10px] text-muted font-mono">Verification</span>
-              </div>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="current-password-input"
-                  autocomplete="current-password"
-                  class="theme-input theme-input-sm font-sans text-xs pr-9 text-primary w-full"
-                  placeholder="••••••••••••"
-                />
-                <button
-                  type="button"
-                  id="toggle-current-password-btn"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-primary transition-colors focus:outline-none rounded-md"
-                  title="Toggle password visibility"
-                  aria-label="Toggle password visibility"
-                >
-                  <svg id="current-eye-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Password Field with View Toggle -->
-            <div class="space-y-1">
-              <div class="flex items-center justify-between">
-                <label for="password-input" id="pwd-label" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  id="forgot-password-link"
-                  class="text-[11px] text-accent hover:underline font-medium focus:outline-none"
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="password-input"
-                  required
-                  autocomplete="current-password"
-                  class="theme-input theme-input-sm font-sans text-xs pr-9 text-primary w-full"
-                  placeholder="••••••••••••"
-                />
-                <button
-                  type="button"
-                  id="toggle-password-btn"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-primary transition-colors focus:outline-none rounded-md"
-                  title="Toggle password visibility"
-                  aria-label="Toggle password visibility"
-                >
-                  <svg id="eye-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Confirm Password (Reset Mode Only) -->
-            <div id="confirm-pwd-container" class="hidden space-y-1">
-              <label for="confirm-password-input" class="block text-[11px] font-semibold uppercase tracking-wide text-primary">
-                Confirm password
-              </label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="confirm-password-input"
-                  autocomplete="new-password"
-                  class="theme-input theme-input-sm font-sans text-xs pr-9 text-primary w-full"
-                  placeholder="••••••••••••"
-                />
-                <button
-                  type="button"
-                  id="toggle-confirm-password-btn"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-primary transition-colors focus:outline-none rounded-md"
-                  title="Toggle password visibility"
-                  aria-label="Toggle password visibility"
-                >
-                  <svg id="confirm-eye-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              id="submit-btn"
-              class="btn-primary w-full h-9 flex items-center justify-center text-xs font-semibold rounded-xl transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed mt-2 shadow-sm hover:shadow-md"
-            >
-              <svg id="submit-spinner" class="hidden animate-spin -ml-1 mr-2 h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              <span id="submit-btn-text">Sign in</span>
-            </button>
-
-            <!-- Toggle Mode Link -->
-            <div class="text-center pt-1">
+            <!-- Reset Password Banner (Visible only in Reset mode) -->
+            <div id="reset-banner" class="hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#6c96a8]/15 border border-[#6c96a8]/30 text-xs">
+              <span class="text-[#121d24] dark:text-[#fbe1b5] font-semibold">Reset or Set Password</span>
               <button
                 type="button"
-                id="switch-mode-link"
-                class="text-[11px] text-body hover:text-primary transition-colors focus:outline-none"
+                id="cancel-reset-btn"
+                class="text-[#2e5a6e] dark:text-[#8eb9cb] hover:underline font-semibold focus:outline-none cursor-pointer"
               >
-                Need to update credentials? <span class="text-accent font-semibold hover:underline">Set password &rarr;</span>
+                Cancel
               </button>
             </div>
-          </form>
 
-          <!-- Subtle Trust Footer -->
-          <div class="text-center pt-2.5 border-t border-border/50">
-            <p class="text-[10px] text-muted font-mono tracking-tight flex items-center justify-center space-x-1.5">
-              <svg class="w-3 h-3 text-accent/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span>End-to-end encrypted · Glazing Matrix</span>
-            </p>
+            <!-- Inline Status Alerts -->
+            <div
+              id="auth-error"
+              role="alert"
+              class="hidden p-3 text-xs text-rose-700 dark:text-rose-200 bg-rose-500/12 border border-rose-500/25 rounded-xl text-center font-medium leading-relaxed"
+            ></div>
+
+            <div
+              id="auth-success"
+              role="status"
+              class="hidden p-3 text-xs text-[#3e4f1b] dark:text-[#d4e0a8] bg-[#8da249]/16 border border-[#748838]/30 rounded-xl text-center font-medium leading-relaxed"
+            ></div>
+
+            <!-- Auth Form -->
+            <form id="auth-form" class="space-y-4" novalidate>
+              
+              <!-- Email Address -->
+              <div class="space-y-1.5">
+                <label for="email-input" class="block text-xs font-semibold text-[#2e434f] dark:text-[#c7d5db]">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email-input"
+                  required
+                  autocomplete="email"
+                  class="w-full h-11 px-4 rounded-xl bg-white/85 dark:bg-black/25 border border-[#2e434f]/15 dark:border-white/12 text-sm text-[#121d24] dark:text-[#fbe1b5] placeholder:text-[#62757f]/70 dark:placeholder:text-[#8aa0ab]/60 focus:outline-none focus:border-[#5c8597] focus:ring-2 focus:ring-[#6c96a8]/22 transition-all"
+                  placeholder="name@glazing.com"
+                />
+              </div>
+
+              <!-- Current Password (Reset Mode Only) -->
+              <div id="current-pwd-container" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="current-password-input" class="block text-xs font-semibold text-[#2e434f] dark:text-[#c7d5db]">
+                    Current password
+                  </label>
+                  <span class="text-[11px] text-[#5c707a] dark:text-[#8aa0ab]">Leave blank if first time</span>
+                </div>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="current-password-input"
+                    autocomplete="current-password"
+                    class="w-full h-11 px-4 pr-11 rounded-xl bg-white/85 dark:bg-black/25 border border-[#2e434f]/15 dark:border-white/12 text-sm text-[#121d24] dark:text-[#fbe1b5] placeholder:text-[#62757f]/70 dark:placeholder:text-[#8aa0ab]/60 focus:outline-none focus:border-[#5c8597] focus:ring-2 focus:ring-[#6c96a8]/22 transition-all"
+                    placeholder="••••••••••••"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-current-password-btn"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#4f6470] dark:text-[#9eb3bd] hover:text-[#121d24] dark:hover:text-[#fbe1b5] transition-colors rounded-lg cursor-pointer"
+                    title="Toggle password visibility"
+                    aria-label="Toggle password visibility"
+                  >
+                    <svg id="current-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Password Field with View Toggle -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="password-input" id="pwd-label" class="block text-xs font-semibold text-[#2e434f] dark:text-[#c7d5db]">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    id="forgot-password-link"
+                    class="text-xs text-[#2e5a6e] dark:text-[#8eb9cb] hover:underline font-medium focus:outline-none cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="password-input"
+                    required
+                    autocomplete="current-password"
+                    class="w-full h-11 px-4 pr-11 rounded-xl bg-white/85 dark:bg-black/25 border border-[#2e434f]/15 dark:border-white/12 text-sm text-[#121d24] dark:text-[#fbe1b5] placeholder:text-[#62757f]/70 dark:placeholder:text-[#8aa0ab]/60 focus:outline-none focus:border-[#5c8597] focus:ring-2 focus:ring-[#6c96a8]/22 transition-all"
+                    placeholder="••••••••••••"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-password-btn"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#4f6470] dark:text-[#9eb3bd] hover:text-[#121d24] dark:hover:text-[#fbe1b5] transition-colors rounded-lg cursor-pointer"
+                    title="Toggle password visibility"
+                    aria-label="Toggle password visibility"
+                  >
+                    <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Confirm Password (Reset Mode Only) -->
+              <div id="confirm-pwd-container" class="hidden space-y-1.5">
+                <label for="confirm-password-input" class="block text-xs font-semibold text-[#2e434f] dark:text-[#c7d5db]">
+                  Confirm password
+                </label>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="confirm-password-input"
+                    autocomplete="new-password"
+                    class="w-full h-11 px-4 pr-11 rounded-xl bg-white/85 dark:bg-black/25 border border-[#2e434f]/15 dark:border-white/12 text-sm text-[#121d24] dark:text-[#fbe1b5] placeholder:text-[#62757f]/70 dark:placeholder:text-[#8aa0ab]/60 focus:outline-none focus:border-[#5c8597] focus:ring-2 focus:ring-[#6c96a8]/22 transition-all"
+                    placeholder="••••••••••••"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-confirm-password-btn"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#4f6470] dark:text-[#9eb3bd] hover:text-[#121d24] dark:hover:text-[#fbe1b5] transition-colors rounded-lg cursor-pointer"
+                    title="Toggle password visibility"
+                    aria-label="Toggle password visibility"
+                  >
+                    <svg id="confirm-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                id="submit-btn"
+                class="btn-tactile w-full h-11 flex items-center justify-center text-sm font-semibold rounded-full bg-[#2e434f] hover:bg-[#3a5463] dark:bg-[#6c96a8] dark:hover:bg-[#7da6b8] text-[#fbe1b5] dark:text-[#101a21] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(16,26,33,0.2)] transition-all disabled:opacity-60 disabled:cursor-not-allowed mt-2 cursor-pointer"
+              >
+                <svg id="submit-spinner" class="hidden animate-spin -ml-1 mr-2 h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span id="submit-btn-text">Sign in</span>
+              </button>
+
+              <!-- Toggle Mode Link -->
+              <div class="text-center pt-1">
+                <button
+                  type="button"
+                  id="switch-mode-link"
+                  class="text-xs text-[#4f6470] dark:text-[#9eb3bd] hover:text-[#121d24] dark:hover:text-[#fbe1b5] transition-colors focus:outline-none cursor-pointer"
+                >
+                  First time or new password? <span class="text-[#2e5a6e] dark:text-[#8eb9cb] font-semibold hover:underline">Set password &rarr;</span>
+                </button>
+              </div>
+            </form>
+
           </div>
-
         </div>
       </main>
 
-      <!-- Bottom Minimal Footer (Full width across window) -->
-      <footer class="w-full max-w-5xl mx-auto py-1 sm:py-1.5 flex items-center justify-between text-[11px] text-muted/60 shrink-0">
-        <span>&copy; ${new Date().getFullYear()} Glazing Inc.</span>
-        <span class="font-mono text-[10px]">Closed-Loop · 8 Operatives Only</span>
-      </footer>
+      <!-- Spacer for vertical balance -->
+      <div class="h-4 shrink-0"></div>
 
     </div>
   `;

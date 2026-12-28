@@ -5,7 +5,7 @@ import { escapeHtml } from '../../utils';
 
 export function renderWeeklyWinnerModal(): string {
   return `
-    <div id="weekly-winner-modal" class="winner-modal-backdrop fixed inset-0 bg-black/85 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
+    <div id="weekly-winner-modal" class="winner-modal-backdrop fixed inset-0 bg-[#1a2933]/35 dark:bg-[#060c11]/68 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
       
       <!-- Celebratory Organic 3D Floating Confetti -->
       <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0">
@@ -26,22 +26,22 @@ export function renderWeeklyWinnerModal(): string {
         <div class="confetti-piece cp15"></div>
       </div>
 
-      <div class="winner-modal-surface theme-card w-full max-w-xl relative z-10 border border-amber-400/50 shadow-[0_0_50px_rgba(251,191,36,0.25)] bg-[#0d0d12] p-6 md:p-8 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="winner-modal-surface modal-glass-gold w-full max-w-xl relative z-10 p-6 md:p-8 rounded-[26px] max-h-[90vh] overflow-y-auto custom-scrollbar">
         
-        <button id="close-weekly-modal-btn" type="button" aria-label="Close weekly celebration" class="btn-tactile absolute top-4 right-4 text-muted hover:text-primary transition-colors text-2xl leading-none w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface cursor-pointer">&times;</button>
+        <button id="close-weekly-modal-btn" type="button" aria-label="Close weekly celebration" class="btn-tactile absolute top-4 right-4 text-[#3b4e59] dark:text-[#c7d5db] hover:text-[#121d24] dark:hover:text-[#fbe1b5] transition-colors text-2xl leading-none w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer">&times;</button>
 
         <!-- Top Celebratory Badge -->
-        <div class="text-center mb-4">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
+        <div class="text-center mb-4 modal-stagger-1">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d99b43]/22 dark:bg-amber-500/20 border border-[#b87b22]/40 dark:border-amber-400/45 text-[#6b430b] dark:text-amber-200 text-xs font-mono font-bold uppercase tracking-widest shadow-sm">
             <span class="animate-spin" style="animation-duration: 3s;">✨</span>
             <span id="weekly-modal-badge-text">✨ NEW SPRINT CYCLE INITIATED ✨</span>
             <span class="animate-spin" style="animation-duration: 3s;">✨</span>
           </div>
-          <h2 id="weekly-modal-week-title" class="text-xs text-muted font-mono uppercase mt-1">Week Concluded</h2>
+          <h2 id="weekly-modal-week-title" class="text-xs text-[#3b4e59] dark:text-[#c7d5db] font-mono font-semibold uppercase mt-1.5">Week Concluded</h2>
         </div>
 
         <!-- Trophy & Winner Spotlight with Organic Celebration Physics -->
-        <div class="text-center relative py-2">
+        <div class="text-center relative py-2 modal-stagger-1">
           <!-- Ambient glowing radial aura -->
           <div class="trophy-ambient-glow"></div>
 
@@ -53,44 +53,44 @@ export function renderWeeklyWinnerModal(): string {
           </div>
 
           <div class="mt-2">
-            <span id="weekly-modal-winner-subtitle" class="text-[11px] font-mono uppercase tracking-wider text-amber-400/80 font-bold">👑 Reigning Weekly Champion</span>
-            <h3 id="weekly-modal-winner-name" class="text-3xl md:text-4xl font-black text-amber-400 tracking-tight mt-0.5 filter drop-shadow">
+            <span id="weekly-modal-winner-subtitle" class="text-[11px] font-mono uppercase tracking-wider text-[#8a550e] dark:text-amber-300 font-bold">👑 Reigning Weekly Champion</span>
+            <h3 id="weekly-modal-winner-name" class="text-3xl md:text-4xl font-black text-[#9e5d06] dark:text-amber-300 tracking-tight mt-0.5 drop-shadow-sm">
               --
             </h3>
-            <p id="weekly-modal-winner-stats" class="text-sm font-mono text-body mt-1">
+            <p id="weekly-modal-winner-stats" class="text-sm font-mono font-medium text-[#2e434f] dark:text-[#d5e0e6] mt-1">
               -- pts • -- tasks • --h logged
             </p>
           </div>
         </div>
 
         <!-- The Paneer Patties Party Mandate Banner -->
-        <div id="weekly-modal-mandate-card" class="my-5 p-4 rounded-2xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-orange-500/15 border border-orange-500/40 shadow-lg relative overflow-hidden transition-all duration-300">
+        <div id="weekly-modal-mandate-card" class="modal-stagger-2 my-5 p-4 rounded-2xl bg-[#f89254]/18 dark:bg-[#f89254]/14 border border-[#c9672a]/35 dark:border-[#f89254]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden transition-all duration-300">
           <div class="flex items-center gap-3">
             <div id="weekly-modal-mandate-icon" class="text-3xl select-none filter drop-shadow">🍔</div>
-            <div class="flex-1">
-              <div class="flex items-center gap-2">
-                <h4 id="weekly-modal-mandate-title" class="text-xs font-black uppercase tracking-wider text-orange-400 font-mono flex items-center gap-1.5">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center flex-wrap gap-2">
+                <h4 id="weekly-modal-mandate-title" class="text-xs font-black uppercase tracking-wider text-[#9c4211] dark:text-orange-300 font-mono flex items-center gap-1.5">
                   <span>PANEER PATTIES PARTY MANDATE</span>
                 </h4>
-                <span id="weekly-modal-mandate-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full"></span>
+                <span id="weekly-modal-mandate-badge" class="hidden text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap"></span>
               </div>
-              <p id="weekly-modal-party-desc" class="text-xs text-body font-medium mt-1 leading-relaxed">
+              <p id="weekly-modal-party-desc" class="text-xs text-[#22333d] dark:text-[#dce5ea] font-medium mt-1 leading-relaxed">
                 By Glazing Sovereign Rule, the bottom two ranked operatives must sponsor a Paneer Patties Party for the champion!
               </p>
             </div>
           </div>
           
-          <div id="weekly-modal-sponsors-badge" class="mt-3 pt-2.5 border-t border-orange-500/30 flex items-center justify-between text-xs font-mono">
-            <span id="weekly-modal-sponsors-label" class="text-muted text-[11px]">Sponsors on Party Duty:</span>
-            <span id="weekly-modal-sponsors-names" class="font-bold text-orange-300">--</span>
+          <div id="weekly-modal-sponsors-badge" class="mt-3 pt-2.5 border-t border-[#2e434f]/15 dark:border-white/15 flex items-center justify-between gap-2 text-xs font-mono">
+            <span id="weekly-modal-sponsors-label" class="text-[#35464f] dark:text-[#c5d4da] text-[11px] font-semibold">Sponsors on Party Duty:</span>
+            <span id="weekly-modal-sponsors-names" class="font-bold text-[#8a3a0e] dark:text-orange-300 text-right">--</span>
           </div>
 
           <!-- Winner Action Box: I Got the Party! -->
-          <div id="weekly-modal-winner-action-box" class="hidden mt-3 pt-3 border-t border-orange-500/30 flex items-center justify-between gap-3">
-            <div class="text-[11px] font-mono text-muted">
+          <div id="weekly-modal-winner-action-box" class="hidden mt-3 pt-3 border-t border-[#2e434f]/15 dark:border-white/15 flex items-center justify-between gap-3">
+            <div class="text-[11px] font-mono text-[#35464f] dark:text-[#c5d4da] font-medium">
               Received your party feast from the sponsors?
             </div>
-            <button id="weekly-modal-claim-party-btn" type="button" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold shadow-md shadow-emerald-500/20 border border-emerald-400 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95">
+            <button id="weekly-modal-claim-party-btn" type="button" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-bold shadow-md border border-emerald-500/70 transition-all cursor-pointer flex items-center gap-1.5 active:scale-95">
               <span>🍔</span>
               <span>I Got the Party!</span>
             </button>
@@ -98,19 +98,19 @@ export function renderWeeklyWinnerModal(): string {
         </div>
 
         <!-- Full Squad Standings Breakdown -->
-        <div class="space-y-2 mb-6">
-          <div class="flex items-center justify-between text-[11px] font-mono text-muted uppercase px-2 font-semibold">
+        <div class="space-y-2 mb-6 modal-stagger-3">
+          <div class="flex items-center justify-between text-[11px] font-mono text-[#3b4e59] dark:text-[#b6c6cd] uppercase px-2 font-bold tracking-wider">
             <span>Operative</span>
             <span>Status / Outcome</span>
           </div>
-          <div id="weekly-modal-ranks-list" class="divide-y divide-border/40 rounded-xl bg-surface/50 border border-border overflow-hidden">
+          <div id="weekly-modal-ranks-list" class="divide-y divide-[#2e434f]/12 dark:divide-white/10 rounded-2xl modal-subglass overflow-hidden">
             <!-- Dynamically populated -->
           </div>
         </div>
 
         <!-- Action Button -->
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button id="weekly-modal-acknowledge-btn" type="button" class="btn-primary btn-tactile flex-1 py-3 text-sm font-bold shadow-md hover:shadow-amber-400/20 cursor-pointer flex items-center justify-center gap-2">
+        <div class="flex flex-col sm:flex-row gap-3 modal-stagger-3">
+          <button id="weekly-modal-acknowledge-btn" type="button" class="btn-tactile flex-1 py-3 rounded-full text-sm font-bold bg-[#2e434f] hover:bg-[#3a5463] dark:bg-[#6c96a8] dark:hover:bg-[#7da6b8] text-[#fbe1b5] dark:text-[#101a21] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(16,26,33,0.28)] border border-white/20 cursor-pointer flex items-center justify-center gap-2">
             <span>Acknowledge & Attack The New Week 🚀</span>
           </button>
         </div>
@@ -202,50 +202,50 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
   if (isResolved) {
     // Mandate is officially fulfilled!
     if (mandateCard) {
-      mandateCard.className = 'my-5 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-500/40 shadow-lg relative overflow-hidden transition-all duration-300';
+      mandateCard.className = 'modal-stagger-2 my-5 p-4 rounded-2xl bg-[#10b981]/16 dark:bg-[#10b981]/14 border border-[#059669]/38 dark:border-[#34d399]/38 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden transition-all duration-300';
     }
     if (mandateIcon) mandateIcon.textContent = '✅';
     if (mandateTitle) {
       mandateTitle.textContent = 'PANEER PATTIES PARTY MANDATE FULFILLED';
-      mandateTitle.className = 'text-xs font-black uppercase tracking-wider text-emerald-400 font-mono flex items-center gap-1.5';
+      mandateTitle.className = 'text-xs font-black uppercase tracking-wider text-[#065f46] dark:text-emerald-300 font-mono flex items-center gap-1.5';
     }
     if (mandateBadge) {
       mandateBadge.classList.remove('hidden');
       mandateBadge.textContent = 'Fulfilled & Archived';
-      mandateBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      mandateBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-[#059669]/18 text-[#065f46] dark:text-emerald-200 border border-[#059669]/38 dark:border-emerald-400/40';
     }
     if (partyDesc) {
-      partyDesc.innerHTML = `Champion <strong>${escapeHtml(champ)}</strong> confirmed receiving the celebratory Paneer Patties Party from <strong>${escapeHtml(s1)} & ${escapeHtml(s2)}</strong>! The sovereign mandate was honored in full. 🎉`;
+      partyDesc.innerHTML = `Champion <strong class="text-[#121d24] dark:text-white">${escapeHtml(champ)}</strong> confirmed receiving the celebratory Paneer Patties Party from <strong class="text-[#121d24] dark:text-white">${escapeHtml(s1)} & ${escapeHtml(s2)}</strong>! The sovereign mandate was honored in full. 🎉`;
     }
     if (sponsorsLabel) sponsorsLabel.textContent = 'Fulfilled by Sponsors:';
     if (sponsorsNames) {
       sponsorsNames.textContent = `${s1} & ${s2} (Delivered 🍔)`;
-      sponsorsNames.className = 'font-bold text-emerald-300';
+      sponsorsNames.className = 'font-bold text-[#065f46] dark:text-emerald-300 text-right';
     }
     if (winnerActionBox) winnerActionBox.classList.add('hidden');
 
   } else {
     // Mandate is pending delivery or live
     if (mandateCard) {
-      mandateCard.className = 'my-5 p-4 rounded-2xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-orange-500/15 border border-orange-500/40 shadow-lg relative overflow-hidden transition-all duration-300';
+      mandateCard.className = 'modal-stagger-2 my-5 p-4 rounded-2xl bg-[#f89254]/18 dark:bg-[#f89254]/14 border border-[#c9672a]/38 dark:border-[#f89254]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden transition-all duration-300';
     }
     if (mandateIcon) mandateIcon.textContent = '🍔';
     if (mandateTitle) {
       mandateTitle.textContent = 'PANEER PATTIES PARTY MANDATE';
-      mandateTitle.className = 'text-xs font-black uppercase tracking-wider text-orange-400 font-mono flex items-center gap-1.5';
+      mandateTitle.className = 'text-xs font-black uppercase tracking-wider text-[#9c4211] dark:text-orange-300 font-mono flex items-center gap-1.5';
     }
     if (mandateBadge) {
       mandateBadge.classList.remove('hidden');
       mandateBadge.textContent = week.is_completed ? 'Pending Delivery' : 'Live Hot Seat';
       mandateBadge.className = week.is_completed 
-        ? 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 animate-pulse'
-        : 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        ? 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-[#f89254]/22 text-[#8a3a0e] dark:text-orange-200 border border-[#c9672a]/40 dark:border-orange-400/40 animate-pulse'
+        : 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-[#d99b43]/22 text-[#6b430b] dark:text-amber-200 border border-[#b87b22]/40 dark:border-amber-400/40';
     }
     if (partyDesc) {
       if (week.is_completed) {
-        partyDesc.innerHTML = `By decree of the Glazing Sovereign Code, <strong>#${r1} ${escapeHtml(s1)}</strong> and <strong>#${r2} ${escapeHtml(s2)}</strong> MUST sponsor a celebratory <strong>Paneer Patties Party</strong> for <strong>${escapeHtml(champ)}</strong>!`;
+        partyDesc.innerHTML = `By decree of the Glazing Sovereign Code, <strong class="text-[#121d24] dark:text-white">#${r1} ${escapeHtml(s1)}</strong> and <strong class="text-[#121d24] dark:text-white">#${r2} ${escapeHtml(s2)}</strong> MUST sponsor a celebratory <strong class="text-[#121d24] dark:text-white">Paneer Patties Party</strong> for <strong class="text-[#121d24] dark:text-white">${escapeHtml(champ)}</strong>!`;
       } else {
-        partyDesc.innerHTML = `<strong>Sprint Finale Live:</strong> Standings freeze tonight at <strong>12:00 AM (midnight IST)</strong>! Operatives finishing at #${r1} and #${r2} (currently <strong>${escapeHtml(s1)}</strong> & <strong>${escapeHtml(s2)}</strong>) will owe <strong>${escapeHtml(champ)}</strong> a Paneer Patties Party!`;
+        partyDesc.innerHTML = `<strong class="text-[#121d24] dark:text-white">Sprint Finale Live:</strong> Standings freeze tonight at <strong class="text-[#121d24] dark:text-white">12:00 AM (midnight IST)</strong>! Operatives finishing at #${r1} and #${r2} (currently <strong class="text-[#121d24] dark:text-white">${escapeHtml(s1)}</strong> & <strong class="text-[#121d24] dark:text-white">${escapeHtml(s2)}</strong>) will owe <strong class="text-[#121d24] dark:text-white">${escapeHtml(champ)}</strong> a Paneer Patties Party!`;
       }
     }
     if (sponsorsLabel) sponsorsLabel.textContent = week.is_completed ? 'Sponsors on Party Duty:' : 'Currently on Hot Seat:';
@@ -253,7 +253,7 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
       sponsorsNames.textContent = week.is_completed 
         ? `${s1} & ${s2} (Party Duty Mandate)`
         : `${s1} & ${s2} (Currently on Hot Seat)`;
-      sponsorsNames.className = 'font-bold text-orange-300';
+      sponsorsNames.className = 'font-bold text-[#8a3a0e] dark:text-orange-300 text-right';
     }
 
     // Check if the viewer is the champion (only the winner can confirm receipt!)
@@ -299,28 +299,28 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
   if (ranksList) {
     ranksList.innerHTML = week.rankings.map(r => {
       let icon = '🥈';
-      let tagBg = 'bg-surface text-muted border-border';
+      let tagBg = 'bg-black/[0.06] dark:bg-white/[0.08] text-[#35464f] dark:text-[#cbd6dc] border-[#2e434f]/15 dark:border-white/15';
       let rowBg = '';
 
       if (r.rank === 1) {
         icon = '👑 #1';
-        tagBg = 'bg-amber-400/20 text-amber-400 border-amber-400/40 font-bold';
-        rowBg = 'bg-amber-400/[0.04]';
+        tagBg = 'bg-[#d99b43]/22 text-[#6b430b] dark:text-amber-200 border-[#b87b22]/40 dark:border-amber-400/40 font-bold';
+        rowBg = 'bg-[#d99b43]/[0.10]';
       } else if (r.rank === 2) {
         icon = '🥈 #2';
-        tagBg = 'bg-slate-400/15 text-slate-300 border-slate-400/30';
+        tagBg = 'bg-[#6c96a8]/18 text-[#2e434f] dark:text-[#cde0e8] border-[#6c96a8]/35';
       } else if (r.rank === 3) {
         icon = '🥉 #3';
-        tagBg = 'bg-amber-700/15 text-amber-600 border-amber-700/30';
+        tagBg = 'bg-[#f89254]/18 text-[#7c3912] dark:text-orange-200 border-[#c9672a]/32';
       } else if (r.party_duty) {
         if (isResolved) {
           icon = `✅ #${r.rank}`;
-          tagBg = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-bold';
-          rowBg = 'bg-emerald-500/[0.03]';
+          tagBg = 'bg-[#059669]/18 text-[#065f46] dark:text-emerald-200 border-[#059669]/38 font-bold';
+          rowBg = 'bg-[#10b981]/[0.07]';
         } else {
           icon = `🍔 #${r.rank}`;
-          tagBg = 'bg-orange-500/20 text-orange-400 border-orange-500/40 font-bold animate-pulse';
-          rowBg = 'bg-orange-500/[0.03]';
+          tagBg = 'bg-[#f89254]/20 text-[#8a3a0e] dark:text-orange-200 border-[#c9672a]/38 font-bold animate-pulse';
+          rowBg = 'bg-[#f89254]/[0.07]';
         }
       }
 
@@ -332,14 +332,14 @@ export function openWeeklyWinnerModal(week: WeekSummary) {
 
       return `
         <div class="flex items-center justify-between p-3 text-xs ${rowBg}">
-          <div class="flex items-center gap-2.5">
-            <span class="font-mono font-bold ${r.rank === 1 ? 'text-amber-400' : (r.party_duty && isResolved) ? 'text-emerald-400' : r.party_duty ? 'text-orange-400' : 'text-muted'}">${icon}</span>
-            <span class="font-bold text-primary">${escapeHtml(r.display_name)}</span>
-            ${r.is_me ? '<span class="text-[10px] text-accent font-mono font-bold">(You)</span>' : ''}
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono font-bold shrink-0 ${r.rank === 1 ? 'text-[#8a550e] dark:text-amber-300' : (r.party_duty && isResolved) ? 'text-[#065f46] dark:text-emerald-300' : r.party_duty ? 'text-[#9c4211] dark:text-orange-300' : 'text-[#3b4e59] dark:text-[#b6c6cd]'}">${icon}</span>
+            <span class="font-bold text-[#121d24] dark:text-[#fbe1b5] truncate">${escapeHtml(r.display_name)}</span>
+            ${r.is_me ? '<span class="text-[10px] text-[#466c7d] dark:text-[#89b5c7] font-mono font-bold shrink-0">(You)</span>' : ''}
           </div>
-          <div class="flex items-center gap-3">
-            <span class="font-mono font-bold text-primary">${r.points} pts</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${tagBg}">
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-mono font-bold text-[#1f2e37] dark:text-[#e6edf0] tabular-nums">${r.points} pts</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border whitespace-nowrap ${tagBg}">
               ${dutyLabel}
             </span>
           </div>

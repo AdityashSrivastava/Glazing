@@ -5,63 +5,51 @@ import { renderWeeklyWinnerModal, setupWeeklyWinnerModalLogic, openWeeklyWinnerM
 
 export function renderLeaderboard(): string {
   return `
-    <div class="min-h-screen bg-bg flex flex-col">
+    <div class="min-h-screen ios-canvas flex flex-col">
       ${renderNavbar('leaderboard')}
 
       <!-- Main Content -->
-      <main class="flex-1 w-full max-w-[1240px] mx-auto p-6 md:p-10 space-y-8">
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4 page-fade-in">
         
-        <!-- Header Banner -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[11px] font-mono uppercase tracking-wider mb-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-ping"></span>
-              <span>Combat Telemetry // Real-Time Rankings</span>
-            </div>
-            <h2 class="text-3xl md:text-4xl font-bold text-primary tracking-tight">Squad Leaderboard</h2>
-            <p class="text-body text-sm mt-1">High-velocity operative standings. Daily sprint points freeze every night at 12:00 AM IST.</p>
-          </div>
-
-          <!-- Ticking Midnight Countdown & Today's Total -->
-          <div class="flex flex-wrap items-center gap-3 font-mono">
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div class="text-[10px] text-muted uppercase tracking-wider flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                <span>Midnight IST Reset</span>
-              </div>
-              <div id="ticking-countdown" class="text-lg font-black text-amber-400 mt-0.5">--:--:--</div>
-            </div>
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div id="kpi-squad-label" class="text-[10px] text-muted uppercase tracking-wider">Squad Points Today</div>
-              <div id="kpi-squad-today" class="text-lg font-black text-accent mt-0.5">-- pts</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Timeframe Switcher Tabs -->
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-border/70">
-          <div class="flex items-center gap-2 flex-wrap" id="timeframe-buttons">
-            <button class="timeframe-btn px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-accent text-white shadow-sm cursor-pointer" data-tf="daily">
+        <!-- Single-Row Timeframe Tabs + Inline Compact Reset & Points Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#2e434f]/15 dark:border-[#fbe1b5]/10">
+          <div class="ios-segmented flex items-center gap-1 flex-wrap !p-1" id="timeframe-buttons">
+            <button class="timeframe-btn ios-pill-active px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap" data-tf="daily">
               <span>☀️</span> Daily Sprint
             </button>
-            <button class="timeframe-btn px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-primary transition-all flex items-center gap-2 cursor-pointer" data-tf="weekly">
+            <button class="timeframe-btn px-3 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap" data-tf="weekly">
               <span>📅</span> Weekly League
             </button>
-            <button class="timeframe-btn px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-primary transition-all flex items-center gap-2 cursor-pointer" data-tf="monthly">
+            <button class="timeframe-btn px-3 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap" data-tf="monthly">
               <span>👑</span> Monthly Championship
             </button>
-            <button class="timeframe-btn px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-primary transition-all flex items-center gap-2 cursor-pointer" data-tf="all_time">
+            <button class="timeframe-btn px-3 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap" data-tf="all_time">
               <span>🏆</span> All-Time Pantheon
             </button>
-            <button class="timeframe-btn px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-primary transition-all flex items-center gap-2 cursor-pointer" data-tf="weekly_achievers">
+            <button class="timeframe-btn px-3 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap" data-tf="weekly_achievers">
               <span>🏅</span> Weekly Achievers
             </button>
           </div>
 
-          <!-- First Blood Badge -->
-          <div id="first-blood-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono font-semibold">
-            <span>🩸 First Blood:</span>
-            <strong id="first-blood-name" class="text-primary font-bold">--</strong>
+          <div class="flex flex-wrap items-center gap-2 font-mono">
+            <!-- First Blood Badge -->
+            <div id="first-blood-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full ios-glass border-[#f89254]/30 text-[#f89254] text-[11px] font-semibold">
+              <span>🩸</span>
+              <strong id="first-blood-name" class="text-primary font-bold">--</strong>
+            </div>
+
+            <!-- Compact Inline Midnight Reset -->
+            <div class="ios-glass px-3 py-1.5 !rounded-full flex items-center gap-2 text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#f89254] animate-pulse shrink-0"></span>
+              <span class="text-body/75 uppercase tracking-wide hidden sm:inline">Reset</span>
+              <span id="ticking-countdown" class="font-bold tabular-nums text-[#f89254]">--:--:--</span>
+            </div>
+
+            <!-- Compact Inline Squad Points -->
+            <div class="ios-glass px-3 py-1.5 !rounded-full flex items-center gap-2 text-[11px]">
+              <span id="kpi-squad-label" class="text-body/75 uppercase tracking-wide hidden sm:inline">Squad</span>
+              <span id="kpi-squad-today" class="font-bold tabular-nums text-primary">-- pts</span>
+            </div>
           </div>
         </div>
 
@@ -100,7 +88,7 @@ export function renderLeaderboard(): string {
           </div>
 
           <!-- Top 3 Podium Cards -->
-          <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+          <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             <!-- Dynamically populated -->
           </div>
 
@@ -151,19 +139,6 @@ export function renderLeaderboard(): string {
           <!-- Dynamically populated by fetchAndRenderWeeklyAchievers() -->
         </div>
 
-        <!-- Dev / Admin System Operations Bar -->
-        <div class="flex items-center justify-between pt-6 border-t border-border/60 text-xs font-mono text-muted">
-          <span>SYSTEM TIMEZONE: ASIA/KOLKATA (IST UTC+5:30)</span>
-          <div class="flex items-center gap-3">
-            <button id="resolve-abandoned-btn" class="px-2.5 py-1 rounded border border-border hover:border-rose-500 hover:text-rose-400 transition-colors cursor-pointer text-[10px]">
-              Resolve Expired Tasks
-            </button>
-            <button id="generate-snapshots-btn" class="px-2.5 py-1 rounded border border-border hover:border-accent hover:text-accent transition-colors cursor-pointer text-[10px]">
-              Trigger Midnight Snapshot
-            </button>
-          </div>
-        </div>
-
       </main>
 
       <!-- Weekly Winner Celebration Modal Mount -->
@@ -185,10 +160,10 @@ export function setupLeaderboardLogic(navigateFn: (route: string) => void) {
   document.querySelectorAll('.timeframe-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       document.querySelectorAll('.timeframe-btn').forEach(b => {
-        b.className = 'timeframe-btn px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-primary transition-all flex items-center gap-2 cursor-pointer';
+        b.className = 'timeframe-btn px-3 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
       });
       const target = e.currentTarget as HTMLButtonElement;
-      target.className = 'timeframe-btn px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-accent text-white shadow-sm cursor-pointer';
+      target.className = 'timeframe-btn ios-pill-active px-3 py-1.5 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
       currentTimeframe = target.getAttribute('data-tf') || 'daily';
 
       const stdView = document.getElementById('standard-leaderboard-view');
@@ -226,39 +201,6 @@ export function setupLeaderboardLogic(navigateFn: (route: string) => void) {
   }
 
   // Admin Ops
-  const snapshotBtn = document.getElementById('generate-snapshots-btn') as HTMLButtonElement;
-  const abandonBtn = document.getElementById('resolve-abandoned-btn') as HTMLButtonElement;
-
-  if (snapshotBtn) {
-    snapshotBtn.addEventListener('click', async () => {
-      try {
-        snapshotBtn.textContent = 'Generating...';
-        const res = await apiFetch('/users/snapshots/generate', { method: 'POST' });
-        alert(res.message);
-        fetchAndRenderLeaderboard();
-      } catch (e: any) {
-        alert(`Error: ${e.message}`);
-      } finally {
-        snapshotBtn.textContent = 'Trigger Midnight Snapshot';
-      }
-    });
-  }
-
-  if (abandonBtn) {
-    abandonBtn.addEventListener('click', async () => {
-      try {
-        abandonBtn.textContent = 'Resolving...';
-        const res = await apiFetch('/tasks/cron/resolve-abandoned', { method: 'POST' });
-        alert(res.message);
-        fetchAndRenderLeaderboard();
-      } catch (e: any) {
-        alert(`Error: ${e.message}`);
-      } finally {
-        abandonBtn.textContent = 'Resolve Expired Tasks';
-      }
-    });
-  }
-
   // Real-time synchronization when party is resolved via modal or dashboard
   window.addEventListener('weekly-party-resolved', () => {
     if (currentTimeframe === 'weekly_achievers') {
@@ -403,42 +345,51 @@ async function fetchAndRenderLeaderboard() {
 
       const top1Crown = currentTimeframe === 'monthly' ? '👑 #1 TOP OPERATOR' : '👑 #1 CHAMPION';
 
-      const renderPodiumCard = (op: any, rank: number, crown: string, badgeBg: string, borderColor: string, heightOffset: string) => `
-        <div data-rank="${rank}" class="theme-card p-6 flex flex-col items-center text-center relative overflow-hidden transition-all duration-300 hover:border-accent/60 ${heightOffset} ${borderColor}">
-          <div class="text-3xl mb-1.5">${crown}</div>
-          <div class="w-14 h-14 rounded-full flex items-center justify-center text-lg font-black font-mono mb-3 ${badgeBg} border">
+      const renderPodiumCard = (
+        op: any,
+        rank: number,
+        crown: string,
+        tierClass: string,
+        badgeClass: string,
+        titleClass: string,
+        scoreClass: string,
+        heightOffset: string
+      ) => `
+        <div data-rank="${rank}" class="ios-glass ios-glass-hover ${tierClass} px-5 py-4 flex flex-col items-center text-center relative overflow-hidden ${heightOffset}">
+          <div class="text-xl mb-1 font-mono font-bold ${titleClass}">${crown}</div>
+          <div class="w-11 h-11 rounded-full flex items-center justify-center text-base font-bold font-mono mb-2 ${badgeClass} border">
             ${op.display_name.charAt(0).toUpperCase()}
           </div>
           
           <div class="flex items-center gap-1.5 mb-1">
-            <h4 class="text-base font-bold text-primary tracking-tight">${escapeHtml(op.display_name)}</h4>
-            ${op.is_me ? '<span class="text-[10px] text-accent font-mono font-bold">(You)</span>' : ''}
+            <h4 class="text-sm font-bold text-primary tracking-tight">${escapeHtml(op.display_name)}</h4>
+            ${op.is_me ? '<span class="text-[10px] text-[#6c96a8] font-mono font-bold">(You)</span>' : ''}
           </div>
 
-          <span class="px-2 py-0.5 rounded text-[10px] font-mono text-muted border border-border uppercase tracking-wider mb-3">
+          <span class="px-2 py-0.5 rounded-full text-[9px] font-mono ${titleClass} border border-current/25 uppercase tracking-wider mb-2 opacity-90">
             ${op.tier}
           </span>
 
-          <div class="mt-auto w-full pt-3 border-t border-border/60">
-            <div class="text-2xl font-black font-mono text-primary">${op.points}</div>
-            <div class="text-[10px] font-mono text-muted uppercase mt-0.5">
+          <div class="mt-auto w-full pt-2.5 border-t border-[#2e434f]/15 dark:border-white/10">
+            <div class="text-xl font-black font-mono tabular-nums ${scoreClass}">${op.points}</div>
+            <div class="text-[9px] font-mono text-body/80 uppercase">
               ${scoreSubtitle}
             </div>
             
-            <div class="flex items-center justify-center gap-3 mt-2 text-[11px] font-mono text-muted">
+            <div class="flex items-center justify-center gap-2.5 mt-1.5 text-[10px] font-mono text-body/85">
               <span>${op.tasks_completed} tasks</span>
               <span>•</span>
-              <span>${op.hours_logged}h logged</span>
+              <span>${op.hours_logged}h</span>
             </div>
           </div>
         </div>
       `;
 
-      // Order on desktop: #2 on left, #1 in center (elevated), #3 on right
+      // Order on desktop: #2 Regent Blue (left), #1 Navajo Gold (center), #3 Faded Orange Bronze (right)
       podiumContainer.innerHTML = `
-        ${renderPodiumCard(top2, 2, '🥈 #2', 'bg-slate-400/10 text-slate-300 border-slate-400/30', 'border-slate-500/30', 'mt-4 md:mt-6')}
-        ${renderPodiumCard(top1, 1, top1Crown, 'bg-amber-400/15 text-amber-400 border-amber-400/40 shadow-lg', 'border-amber-400/40 bg-amber-400/[0.02]', 'mt-0 scale-105 z-10')}
-        ${renderPodiumCard(top3, 3, '🥉 #3', 'bg-amber-700/10 text-amber-600 border-amber-700/30', 'border-amber-700/30', 'mt-4 md:mt-8')}
+        ${renderPodiumCard(top2, 2, '🥈 #2', 'podium-silver', 'bg-[#6c96a8]/25 text-[#1f3b47] dark:text-[#d6eaf2] border-[#4f7788]/50 dark:border-[#6c96a8]/60', 'text-[#355a6a] dark:text-[#9ec5d6]', 'text-[#2b4d5c] dark:text-[#b7dae8]', 'md:mt-3')}
+        ${renderPodiumCard(top1, 1, top1Crown, 'podium-gold', 'bg-[#e8a84b]/20 dark:bg-[#fbe1b5]/25 text-[#7a4a0c] dark:text-[#fbe1b5] border-[#c68328]/50 dark:border-[#fbe1b5]/65 shadow-[0_0_20px_rgba(251,225,181,0.22)]', 'text-[#8a520d] dark:text-[#fbe1b5]', 'text-[#6e3f06] dark:text-[#fbe1b5]', 'mt-0 z-10')}
+        ${renderPodiumCard(top3, 3, '🥉 #3', 'podium-bronze', 'bg-[#f89254]/22 text-[#7c3512] dark:text-[#ffd1b3] border-[#c85d1f]/45 dark:border-[#f89254]/60', 'text-[#9e471a] dark:text-[#f8a673]', 'text-[#b54c15] dark:text-[#f89254]', 'md:mt-4')}
       `;
     }
 

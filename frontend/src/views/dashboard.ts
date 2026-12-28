@@ -1,9 +1,10 @@
 import { supabase } from '../supabase';
-import { apiFetch, getGymStatus, checkinGym, getWeeklyAchievers, resolveWeeklyParty, getVerdictsFeed, acknowledgeVerdict, type VerdictItem } from '../api';
+import { apiFetch, getGymStatus, checkinGym, uncheckGym, getWeeklyAchievers, resolveWeeklyParty, getVerdictsFeed, acknowledgeVerdict, type VerdictItem } from '../api';
 import { renderCompleteModal, openCompleteTaskModal, setupCompleteModalLogic } from './components/complete_modal';
 import { renderWeeklyWinnerModal, setupWeeklyWinnerModalLogic, openWeeklyWinnerModal } from './components/weekly_winner_modal';
 import { renderGymModal, setupGymModalLogic, openGymModal } from './components/gym_modal';
 import { renderNavbar, setupNavbarLogic, showNotification } from './components/navbar';
+import { openReportModal } from './components/report_modal';
 import { isMidtermFreezeActive, openMidtermModal } from './components/midterm_modal';
 import { escapeHtml, safeUrl } from '../utils';
 
@@ -83,244 +84,236 @@ export function renderDashboard(): string {
   const completedCountVal = cachedStats ? `${cachedStats.completed_today_count} tasks finalized today` : `Syncing squad activity...`;
   const bountyPoolVal = cachedStats ? `${cachedStats.open_bounty_points} pts` : `<span class="inline-block w-14 h-6 bg-white/10 dark:bg-zinc-800 rounded animate-pulse"></span>`;
   const bountiesCountVal = cachedStats ? `${cachedStats.open_bounties_count} active challenge contracts` : `Checking challenge pool...`;
-  const syncStatusText = cachedStats ? `Live Telemetry` : `Establishing telemetry uplink...`;
 
   return `
-    <div class="min-h-screen bg-bg flex flex-col selection:bg-accent selection:text-white">
+    <div class="min-h-screen ios-canvas flex flex-col selection:bg-sky-500/30 selection:text-sky-100">
       ${renderNavbar('dashboard')}
 
       <!-- Main Feed Container -->
-      <main class="flex-1 w-full max-w-[1240px] mx-auto p-4 md:p-8">
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-5 page-fade-in">
         
-        <!-- Header & Tactical Actions -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pt-4">
-          <div>
-            <h2 class="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">Global Activity</h2>
-            <div class="flex items-center gap-2 text-body text-sm mt-1">
-              <span>Real-time squad execution feed, live task completions, and active field contracts.</span>
-              <span class="text-muted text-xs">•</span>
-              <span id="last-updated-text" class="text-[11px] font-mono text-muted flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-reduce:animate-none animate-pulse"></span>
-                ${syncStatusText}
+        <!-- Compact Single-Row Widget Strip: 4 KPIs + Gym Side Check + Initialize Task -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+          <!-- In Focus -->
+          <div class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px]">
+            <div class="flex items-center justify-between text-body">
+              <span class="text-[10px] font-mono uppercase font-semibold tracking-wider opacity-75">In Focus</span>
+              <span class="w-2 h-2 rounded-full bg-[#6c96a8] shadow-[0_0_8px_rgba(108,150,168,0.7)] motion-reduce:animate-none animate-pulse"></span>
+            </div>
+            <div>
+              <div id="stat-active-in-field" class="text-xl font-bold font-mono tabular-nums text-primary tracking-tight leading-tight">${activeVal}</div>
+              <p class="text-[10px] text-body opacity-70 truncate mt-0.5">Active now</p>
+            </div>
+          </div>
+
+          <!-- Hours Today -->
+          <div class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px]">
+            <div class="flex items-center justify-between text-body">
+              <span class="text-[10px] font-mono uppercase font-semibold tracking-wider opacity-75">Hours Today</span>
+              <svg class="w-3.5 h-3.5 text-[#6c96a8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+              <div id="stat-hours-today" class="text-xl font-bold font-mono tabular-nums text-primary tracking-tight leading-tight">${hoursVal}</div>
+              <p class="text-[10px] text-body opacity-70 truncate mt-0.5">IST logged</p>
+            </div>
+          </div>
+
+          <!-- Squad Points -->
+          <div class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px]">
+            <div class="flex items-center justify-between text-body">
+              <span class="text-[10px] font-mono uppercase font-semibold tracking-wider opacity-75">Squad Points</span>
+              <svg class="w-3.5 h-3.5 text-[#8da249]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <div>
+              <div id="stat-points-today" class="text-xl font-bold font-mono tabular-nums text-primary tracking-tight leading-tight">${pointsVal}</div>
+              <p class="text-[10px] text-body opacity-70 truncate mt-0.5" id="stat-completed-count">${completedCountVal}</p>
+            </div>
+          </div>
+
+          <!-- Bounty Pool -->
+          <div class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px]">
+            <div class="flex items-center justify-between text-body">
+              <span class="text-[10px] font-mono uppercase font-semibold tracking-wider opacity-75">Bounty Pool</span>
+              <svg class="w-3.5 h-3.5 text-[#f89254]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
+            </div>
+            <div>
+              <div id="stat-bounty-pool" class="text-xl font-bold font-mono tabular-nums text-[#f89254] tracking-tight leading-tight">${bountyPoolVal}</div>
+              <p class="text-[10px] text-body opacity-70 truncate mt-0.5" id="stat-bounties-count">${bountiesCountVal}</p>
+            </div>
+          </div>
+
+          <!-- Standout Daily Gym Side-Checkbox Widget (with custom SVG emblem) -->
+          <div class="ios-glass gym-widget-glass px-3.5 py-2.5 flex flex-col justify-between min-h-[82px] relative overflow-hidden">
+            <!-- Decorative background dumbbell silhouette SVG -->
+            <svg class="absolute -right-2 -bottom-2 w-16 h-16 text-[#3e4f1b]/[0.12] dark:text-[#d4e0a8]/[0.1] pointer-events-none" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="20" width="8" height="24" rx="3" />
+              <rect x="15" y="14" width="6" height="36" rx="3" />
+              <rect x="21" y="28" width="22" height="8" rx="3" />
+              <rect x="43" y="14" width="6" height="36" rx="3" />
+              <rect x="50" y="20" width="8" height="24" rx="3" />
+            </svg>
+
+            <div class="flex items-center justify-between gap-1.5 relative z-10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-5 h-5 rounded-md bg-[#748838]/25 dark:bg-[#8da249]/35 border border-[#5a6c27]/30 dark:border-[#fbe1b5]/30 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5 text-[#3e4f1b] dark:text-[#fbe1b5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>
+                  </svg>
+                </span>
+                <span class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#2f3d14] dark:text-[#fbe1b5] truncate">Gym</span>
+              </div>
+              <span id="gym-streak-badge" class="hidden text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#748838]/25 dark:bg-[#8da249]/40 text-[#2f3d14] dark:text-[#fbe1b5] border border-[#5a6c27]/35 dark:border-[#fbe1b5]/30 shrink-0">0d</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-1.5 relative z-10">
+              <div id="gym-checked-view" class="hidden w-full flex items-center justify-between gap-2 text-[#3e4f1b] dark:text-[#e6f0be] text-xs font-bold font-mono min-w-0">
+                <button
+                  id="gym-uncheck-btn"
+                  type="button"
+                  title="Uncheck today's gym and remove +5 pts"
+                  aria-label="Uncheck today's gym"
+                  class="flex items-center gap-1.5 min-w-0 py-1.5 px-2.5 rounded-xl bg-[#8da249]/25 hover:bg-[#f89254]/25 border border-[#8da249]/45 hover:border-[#f89254]/50 transition-all cursor-pointer active:scale-95 w-full justify-between"
+                >
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-4 h-4 rounded-md bg-[#8da249] text-[#121d24] flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(141,162,73,0.5)]">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <span id="gym-checked-text" class="truncate text-[11px] whitespace-nowrap">Done +5</span>
+                  </span>
+                  <span class="text-xs opacity-75 shrink-0 font-mono leading-none">&times;</span>
+                </button>
+              </div>
+              <button
+                id="gym-checkin-btn"
+                type="button"
+                class="w-full flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-[#8da249] hover:bg-[#9db552] text-[#121d24] text-[11px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_14px_rgba(141,162,73,0.35)] transition-all active:scale-95 cursor-pointer"
+                title="Check in for daily gym (+5 pts)"
+              >
+                <span class="flex items-center gap-1.5 truncate">
+                  <span class="w-3.5 h-3.5 rounded border-2 border-[#121d24]/60 inline-block shrink-0"></span>
+                  <span class="truncate">Check in</span>
+                </span>
+                <span class="font-mono text-[10px] font-black shrink-0">+5</span>
+              </button>
+            </div>
+            <p id="gym-status-desc" class="sr-only">Hit the gym today? Check in to claim +5 pts.</p>
+          </div>
+
+          <!-- Initialize Task Action Widget -->
+          <button
+            id="open-create-task-btn"
+            type="button"
+            class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px] text-left cursor-pointer border-[#6c96a8]/35 bg-gradient-to-br from-[#6c96a8]/22 to-[#2e434f]/40 hover:from-[#6c96a8]/32 hover:to-[#2e434f]/50"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[10px] font-mono uppercase font-semibold tracking-wider text-[#2e434f]/80 dark:text-[#fbe1b5]/80">New Action</span>
+              <span class="w-5 h-5 rounded-full bg-[#6c96a8]/30 dark:bg-[#6c96a8]/35 border border-[#2e434f]/25 dark:border-[#fbe1b5]/25 flex items-center justify-center text-[#1f2e37] dark:text-[#fbe1b5]">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
               </span>
             </div>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <button id="open-create-task-btn" class="btn-primary flex items-center gap-2 text-xs font-semibold py-2 px-4 shadow-sm hover:shadow-md transition-all">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
-              </svg>
-              <span>Initialize Task</span>
-            </button>
-            <button id="refresh-feed-btn" aria-label="Refresh telemetry feed" class="btn-ghost flex items-center gap-1.5 text-xs py-2 px-3 border border-border hover:bg-surface transition-colors" title="Reload live feed">
-              <svg id="refresh-spinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-              </svg>
-              <span>Refresh</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Squad Pulse Telemetry Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <!-- Operatives In Field -->
-          <div class="theme-card p-4 flex flex-col justify-between border border-border/80 hover:border-border transition-colors">
-            <div class="flex items-center justify-between text-muted mb-2">
-              <span class="text-[11px] font-mono uppercase font-bold tracking-wider">In Field Focus</span>
-              <span class="w-2 h-2 rounded-full bg-amber-400 motion-reduce:animate-none animate-pulse"></span>
-            </div>
             <div>
-              <div id="stat-active-in-field" class="text-2xl font-black font-mono text-primary">${activeVal}</div>
-              <p class="text-[11px] text-muted mt-0.5">Operatives actively working</p>
+              <div class="text-sm font-bold text-primary tracking-tight leading-tight">Initialize Task</div>
+              <p class="text-[10px] text-body opacity-75 truncate mt-0.5">Log a directive</p>
             </div>
-          </div>
-
-          <!-- Hours Logged Today -->
-          <div class="theme-card p-4 flex flex-col justify-between border border-border/80 hover:border-border transition-colors">
-            <div class="flex items-center justify-between text-muted mb-2">
-              <span class="text-[11px] font-mono uppercase font-bold tracking-wider">Hours Today</span>
-              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <div>
-              <div id="stat-hours-today" class="text-2xl font-black font-mono text-primary">${hoursVal}</div>
-              <p class="text-[11px] text-muted mt-0.5">IST squad dedication</p>
-            </div>
-          </div>
-
-          <!-- Points Scored Today -->
-          <div class="theme-card p-4 flex flex-col justify-between border border-border/80 hover:border-border transition-colors">
-            <div class="flex items-center justify-between text-muted mb-2">
-              <span class="text-[11px] font-mono uppercase font-bold tracking-wider">Squad Points</span>
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            </div>
-            <div>
-              <div id="stat-points-today" class="text-2xl font-black font-mono text-primary">${pointsVal}</div>
-              <p class="text-[11px] text-muted mt-0.5" id="stat-completed-count">${completedCountVal}</p>
-            </div>
-          </div>
-
-          <!-- Active Bounty Pool -->
-          <div class="theme-card p-4 flex flex-col justify-between border border-border/80 hover:border-border transition-colors">
-            <div class="flex items-center justify-between text-muted mb-2">
-              <span class="text-[11px] font-mono uppercase font-bold tracking-wider">Bounty Pool</span>
-              <svg class="w-3.5 h-3.5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
-            </div>
-            <div>
-              <div id="stat-bounty-pool" class="text-2xl font-black font-mono text-yellow-500">${bountyPoolVal}</div>
-              <p class="text-[11px] text-muted mt-0.5" id="stat-bounties-count">${bountiesCountVal}</p>
-            </div>
-          </div>
+          </button>
         </div>
 
         <!-- Weekly Achiever & Paneer Patties Party Protocol Banner -->
-        <div id="dashboard-party-banner" class="hidden mb-8 theme-card p-4 md:p-5 border border-orange-500/30 bg-gradient-to-r from-orange-500/[0.08] via-surface to-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div id="dashboard-party-banner" class="hidden mb-4 ios-glass ios-glass-tint-amber px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center flex-shrink-0 select-none">
-              <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            <div class="w-9 h-9 rounded-xl bg-[#f89254]/20 border border-[#f89254]/35 flex items-center justify-center flex-shrink-0 select-none">
+              <svg class="w-4 h-4 text-[#f89254]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
             </div>
             <div>
-              <div class="flex items-center gap-2">
-                <h3 id="dashboard-party-title" class="text-sm font-bold text-orange-400 tracking-wide font-mono uppercase">Paneer Patties Party Protocol</h3>
-                <span id="dashboard-party-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">
+              <div class="flex items-center flex-wrap gap-2">
+                <h3 id="dashboard-party-title" class="text-xs font-semibold text-[#7c3d12] dark:text-[#fbe1b5] tracking-tight">Paneer Patties Party Protocol</h3>
+                <span id="dashboard-party-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#f89254]/20 text-[#7c3d12] dark:text-[#fbe1b5] border border-[#c85d1f]/30 dark:border-[#f89254]/35">
                   Weekly Mandate
                 </span>
               </div>
-              <p id="dashboard-party-desc" class="text-xs text-body mt-0.5">
+              <p id="dashboard-party-desc" class="text-xs text-body mt-0.5 leading-relaxed">
                 Loading weekly mandate...
               </p>
             </div>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <button id="dashboard-claim-party-btn" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold shadow-md shadow-emerald-600/20 border border-emerald-400/40 transition-all cursor-pointer items-center gap-1.5 active:scale-95 min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <button id="dashboard-claim-party-btn" class="hidden px-3.5 py-1.5 rounded-full bg-[#8da249] hover:bg-[#9bb152] text-[#121d24] font-semibold text-xs transition-all cursor-pointer items-center gap-1.5 active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
               <span>I Got the Party!</span>
             </button>
-            <button id="dashboard-open-party-modal-btn" class="px-4 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 font-mono text-xs font-bold border border-orange-500/40 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-2 min-h-[38px]">
-              <svg class="w-3.5 h-3.5 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <button id="dashboard-open-party-modal-btn" class="px-3.5 py-1.5 rounded-full bg-[#f89254]/20 hover:bg-[#f89254]/30 text-[#7c3d12] dark:text-[#fbe1b5] font-medium text-xs border border-[#c85d1f]/30 dark:border-[#f89254]/35 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5">
               <span>View Debrief</span>
             </button>
           </div>
         </div>
 
-        <!-- Daily Habit Checkpoint: Gym Protocol -->
-        <div class="mb-8 theme-card p-4 md:p-5 border border-emerald-500/30 bg-gradient-to-r from-emerald-500/[0.08] via-surface to-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-          <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
-              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold text-primary tracking-wide">Daily Gym Checkpoint</h3>
-                <span id="gym-streak-badge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 items-center gap-1">
-                  0-day streak
-                </span>
-              </div>
-              <p id="gym-status-desc" class="text-xs text-muted mt-0.5">
-                Hit the gym today? Check in to register your physical conditioning and claim +5 pts.
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 self-end sm:self-center flex-shrink-0">
-            <div id="gym-checked-view" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-semibold font-mono">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              <span id="gym-checked-text">Gym Checked (+5 pts)</span>
-            </div>
-            <button 
-              id="gym-checkin-btn" 
-              class="btn-primary text-xs font-semibold py-2 px-4 flex items-center gap-1.5 shadow-sm bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer min-h-[38px]"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
-              <span>Check In for Today (+5 pts)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Filter & Search Console -->
-        <div class="theme-card p-4 mb-6 space-y-4">
-          <!-- Top Row: Search and Status Tabs -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Compact Single-Row Search & Filter Glass Bar -->
+        <div class="ios-glass px-3.5 py-2.5 mb-4">
+          <div class="flex flex-col xl:flex-row xl:items-center gap-2.5">
             <!-- Search Input -->
-            <div class="relative flex-1 max-w-md">
+            <div class="relative flex-1 min-w-[200px]">
               <label for="feed-search-input" class="sr-only">Search tasks</label>
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-body/70">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
               </span>
               <input 
                 type="text" 
                 id="feed-search-input" 
                 aria-label="Search tasks by title, operative, or objective"
-                placeholder="Search tasks by title, operative, or objective..." 
-                class="theme-input pl-9 pr-8 text-xs w-full py-2 min-h-[38px]"
+                placeholder="Search tasks, operatives, or goals..." 
+                class="ios-input pl-9 pr-8 w-full !h-[36px] !text-xs"
               />
-              <button id="clear-search-btn" aria-label="Clear search query" class="absolute inset-y-0 right-0 pr-3 flex items-center justify-center text-muted hover:text-primary hidden min-w-[36px] min-h-[38px]">
+              <button id="clear-search-btn" aria-label="Clear search query" class="absolute inset-y-0 right-0 pr-2.5 flex items-center justify-center text-body hover:text-primary hidden min-w-[28px] min-h-[36px]">
                 &times;
               </button>
             </div>
 
-            <!-- Status Tabs -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="status-filter-tabs">
-              <button data-status="ALL" class="status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-accent text-white shadow-sm min-h-[36px] flex items-center">
-                All Feed <span id="count-badge-all" class="ml-1 opacity-80 text-[10px] font-mono">(0)</span>
+            <!-- iOS Segmented Status Tabs -->
+            <div class="ios-segmented flex items-center gap-0.5 overflow-x-auto !p-[3px] shrink-0" id="status-filter-tabs">
+              <button data-status="ALL" class="status-tab-btn ios-pill-active px-3 py-1 rounded-[10px] text-[11px] font-semibold transition-all min-h-[30px] flex items-center whitespace-nowrap cursor-pointer">
+                All <span id="count-badge-all" class="ml-1 opacity-80 text-[10px] font-mono">(0)</span>
               </button>
-              <button data-status="IN_PROGRESS" class="status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-body hover:text-primary hover:bg-surface transition-all min-h-[36px] flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span>In Focus</span> <span id="count-badge-inprogress" class="opacity-80 text-[10px] font-mono">(0)</span>
+              <button data-status="IN_PROGRESS" class="status-tab-btn px-3 py-1 rounded-[10px] text-[11px] font-medium text-body hover:text-primary transition-all min-h-[30px] flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                <span>Focus</span> <span id="count-badge-inprogress" class="opacity-70 text-[10px] font-mono">(0)</span>
               </button>
-              <button data-status="COMPLETED" class="status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-body hover:text-primary hover:bg-surface transition-all min-h-[36px] flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                <span>Completed</span> <span id="count-badge-completed" class="opacity-80 text-[10px] font-mono">(0)</span>
+              <button data-status="COMPLETED" class="status-tab-btn px-3 py-1 rounded-[10px] text-[11px] font-medium text-body hover:text-primary transition-all min-h-[30px] flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                <span>Done</span> <span id="count-badge-completed" class="opacity-70 text-[10px] font-mono">(0)</span>
               </button>
-              <button data-status="BOUNTY" class="status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-body hover:text-primary hover:bg-surface transition-all min-h-[36px] flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
-                <span>Bounty Targets</span> <span id="count-badge-bounty" class="opacity-80 text-[10px] font-mono">(0)</span>
+              <button data-status="BOUNTY" class="status-tab-btn px-3 py-1 rounded-[10px] text-[11px] font-medium text-body hover:text-primary transition-all min-h-[30px] flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                <span>Bounty</span> <span id="count-badge-bounty" class="opacity-70 text-[10px] font-mono">(0)</span>
               </button>
             </div>
-          </div>
 
-          <!-- Bottom Row: Multi-Dimension Filters -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60 text-xs">
-            <div class="flex flex-wrap items-center gap-3">
-              <!-- Operative Filter -->
-              <div class="flex items-center gap-1.5">
-                <label for="filter-operative-select" class="text-muted font-medium">Operative:</label>
-                <select id="filter-operative-select" class="theme-input py-1 px-2.5 text-xs font-medium max-w-[160px] min-h-[36px]">
-                  <option value="ALL">All Squad Members</option>
-                  <option value="Adityash">Adityash</option>
-                  <option value="Manas">Manas</option>
-                  <option value="Shivansh">Shivansh</option>
-                  <option value="Praveen">Praveen</option>
-                  <option value="Harshit">Harshit</option>
-                  <option value="Harsh">Harsh</option>
-                  <option value="Vishal">Vishal</option>
-                  <option value="Aditya">Aditya</option>
-                </select>
-              </div>
+            <!-- Inline Dropdowns & Count -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <select id="filter-operative-select" aria-label="Filter by operative" class="ios-input py-0 px-2.5 text-[11px] font-medium w-[142px] !h-[36px] cursor-pointer">
+                <option value="ALL">All Operatives</option>
+                <option value="Adityash">Adityash</option>
+                <option value="Manas">Manas</option>
+                <option value="Shivansh">Shivansh</option>
+                <option value="Praveen">Praveen</option>
+                <option value="Harshit">Harshit</option>
+                <option value="Harsh">Harsh</option>
+                <option value="Vishal">Vishal</option>
+                <option value="Aditya">Aditya</option>
+              </select>
 
-              <!-- Objective / Goal Filter -->
-              <div class="flex items-center gap-1.5">
-                <label for="filter-goal-select" class="text-muted font-medium">Objective:</label>
-                <select id="filter-goal-select" class="theme-input py-1 px-2.5 text-xs font-medium max-w-[200px] min-h-[36px]">
-                  <option value="ALL">All Linked Goals</option>
-                </select>
-              </div>
-            </div>
+              <select id="filter-goal-select" aria-label="Filter by objective" class="ios-input py-0 px-2.5 text-[11px] font-medium w-[148px] !h-[36px] cursor-pointer">
+                <option value="ALL">All Objectives</option>
+              </select>
 
-            <!-- Result Counter & Reset -->
-            <div class="flex items-center gap-2">
-              <span id="feed-results-count" class="text-muted font-mono text-[11px]">Showing 0 executions</span>
-              <button id="reset-filters-btn" class="text-accent hover:underline text-[11px] font-medium hidden min-h-[36px] flex items-center">
-                Reset Filters
+              <span id="feed-results-count" class="text-body/70 font-mono text-[10px] tabular-nums whitespace-nowrap px-1 hidden sm:inline">0</span>
+              <button id="reset-filters-btn" class="text-[#6c96a8] hover:underline text-[11px] font-medium hidden whitespace-nowrap cursor-pointer">
+                Reset
               </button>
             </div>
           </div>
         </div>
         
         <!-- Live Stream List Container -->
-        <div id="feed-container" class="space-y-3.5">
-          <div class="theme-card text-center py-16 animate-pulse">
-            <span class="font-mono text-xs text-muted">Establishing secure telemetry uplink to squad feed...</span>
+        <div id="feed-container" class="space-y-3">
+          <div class="ios-glass text-center py-14 animate-pulse">
+            <span class="font-mono text-xs text-body">Establishing secure telemetry uplink to squad feed...</span>
           </div>
         </div>
 
@@ -600,11 +593,11 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
       const status = btn.getAttribute('data-status') as any;
       currentFilterStatus = status;
 
-      // Update button styling
+      // Update button styling (iOS segmented glass pills)
       statusTabs.forEach(t => {
-        t.className = 'status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-body hover:text-primary hover:bg-surface transition-all';
+        t.className = 'status-tab-btn px-3.5 py-1.5 rounded-[10px] text-xs font-medium text-body hover:text-primary transition-all min-h-[34px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer';
       });
-      btn.className = 'status-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-accent text-white shadow-sm';
+      btn.className = 'status-tab-btn ios-pill-active px-3.5 py-1.5 rounded-[10px] text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer';
 
       renderFilteredTasks(feedContainer);
     });
@@ -692,7 +685,7 @@ export function setupDashboardLogic(navigateFn: (route: string) => void) {
       } catch (err: any) {
         alert(`Failed to check in: ${err.message}`);
         gymBtn.disabled = false;
-        gymBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg><span>Check In for Today (+5 pts)</span>';
+        gymBtn.innerHTML = '<span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-3.5 h-3.5 rounded border-2 border-[#121d24]/60 inline-block shrink-0"></span><span>Check in</span></span><span class="font-mono text-[10px] font-black shrink-0">+5</span>';
       }
     };
   }
@@ -893,14 +886,29 @@ async function updateGymCheckpointUI() {
     if (status.checked_today) {
       if (gymCheckedView) {
         gymCheckedView.classList.remove('hidden');
-        gymCheckedView.classList.add('cursor-pointer');
-        gymCheckedView.onclick = () => openGymModal(status);
-        gymCheckedView.title = 'Click to view physical conditioning celebration';
       }
       if (gymCheckinBtn) gymCheckinBtn.classList.add('hidden');
       if (gymCheckedText) {
-        const timeStr = status.checked_at ? new Date(status.checked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-        gymCheckedText.textContent = `Gym Checked (+5 pts)${timeStr ? ` • ${timeStr}` : ''}`;
+        gymCheckedText.textContent = 'Done +5';
+      }
+      const gymUncheckBtn = document.getElementById('gym-uncheck-btn') as HTMLButtonElement | null;
+      if (gymUncheckBtn) {
+        gymUncheckBtn.disabled = false;
+        gymUncheckBtn.onclick = async () => {
+          const confirmed = window.confirm("Uncheck today's gym check-in? This will delete today's checkpoint from the database and remove 5 pts.");
+          if (!confirmed) return;
+          gymUncheckBtn.disabled = true;
+          try {
+            await uncheckGym();
+            showNotification('Gym check-in removed (-5 pts).', 'success');
+            await updateGymCheckpointUI();
+            const feedEl = document.getElementById('feed-container') as HTMLDivElement | null;
+            if (feedEl) loadFeedAndStats(feedEl);
+          } catch (err: any) {
+            gymUncheckBtn.disabled = false;
+            showNotification(err.message || 'Failed to remove gym check-in', 'error');
+          }
+        };
       }
       if (gymDesc) {
         gymDesc.textContent = `Physical conditioning registered for today! You scored +5 pts.`;
@@ -910,7 +918,7 @@ async function updateGymCheckpointUI() {
       if (gymCheckinBtn) {
         gymCheckinBtn.classList.remove('hidden');
         gymCheckinBtn.disabled = false;
-        gymCheckinBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg><span>Check In for Today (+5 pts)</span>`;
+        gymCheckinBtn.innerHTML = `<span class="flex items-center gap-1.5 whitespace-nowrap"><span class="w-3.5 h-3.5 rounded border-2 border-[#121d24]/60 inline-block shrink-0"></span><span>Check in</span></span><span class="font-mono text-[10px] font-black shrink-0">+5</span>`;
       }
       if (gymDesc) {
         gymDesc.textContent = `Hit the gym today? Check in to register your physical conditioning and claim +5 pts.`;
@@ -1113,13 +1121,6 @@ function renderFilteredTasks(container: HTMLDivElement) {
       `;
     }
 
-    // Card border and background accent styling (clean 1px system border, no AI slop side-tabs)
-    let cardAccent = 'border-border/80 hover:border-border';
-    if (isInProgress) cardAccent = 'border-emerald-500/30 bg-emerald-500/[0.02] hover:border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.04)]';
-    else if (isPending) cardAccent = 'border-border/80 hover:border-amber-500/30';
-    else if (isCompleted) cardAccent = 'border-border/60 hover:border-border opacity-95';
-    else if (isClassified) cardAccent = 'border-rose-500/40 bg-rose-500/[0.02]';
-
     const relativeTime = formatRelativeTime(task.created_at);
     const userInitial = (task.user_name || 'Operative').charAt(0).toUpperCase();
 
@@ -1147,7 +1148,7 @@ function renderFilteredTasks(container: HTMLDivElement) {
     const estRewardPts = Math.round(task.estimated_hours * domainRate) + 5;
 
     return `
-      <div class="theme-card p-5 border ${cardAccent} transition-all duration-200">
+      <div class="ios-glass ios-glass-hover p-5 sm:p-6 ${isInProgress ? 'ios-glass-tint-emerald' : isClassified ? 'border-rose-400/35' : ''} transition-all duration-200">
         <!-- Top Row: Operative, Time, Goal, Status -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2.5">
@@ -1315,12 +1316,28 @@ function renderFilteredTasks(container: HTMLDivElement) {
               </button>
             ` : ''}
 
-            <!-- Completed Indicator -->
+            <!-- Completed Indicator + Report to Mr. Bombastic (peers only) -->
             ${isCompleted ? `
-              <span class="text-[11px] font-mono text-muted flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                <span>Finalized</span>
-              </span>
+              <div class="flex items-center gap-2">
+                ${!isMe && !isClassified ? `
+                  <button
+                    type="button"
+                    data-action="report-task"
+                    data-task-id="${escapeHtml(task.id)}"
+                    data-task-title="${encodeURIComponent(task.title)}"
+                    data-task-owner="${encodeURIComponent(task.user_name || 'Member')}"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#c9672a]/30 text-[#9c4211] dark:text-[#f89254] bg-[#f89254]/10 hover:bg-[#f89254]/22 transition-colors cursor-pointer flex items-center gap-1 min-h-[28px]"
+                    title="Report to Mr. Bombastic"
+                  >
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+                    <span>Report</span>
+                  </button>
+                ` : ''}
+                <span class="text-[11px] font-mono text-muted flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                  <span>Finalized</span>
+                </span>
+              </div>
             ` : ''}
           </div>
         </div>
@@ -1461,6 +1478,17 @@ function setupCardActionListeners(container: HTMLDivElement) {
         if (vaultDisplay) vaultDisplay.textContent = `${myTotalPoints} pts`;
         quickBountyModal.classList.remove('hidden');
       }
+    });
+  });
+
+  // 4. Report completed peer task to Mr. Bombastic
+  container.querySelectorAll('[data-action="report-task"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const target = e.currentTarget as HTMLButtonElement;
+      const taskId = target.getAttribute('data-task-id') || '';
+      const taskTitle = decodeURIComponent(target.getAttribute('data-task-title') || '');
+      const userName = decodeURIComponent(target.getAttribute('data-task-owner') || 'Member');
+      openReportModal({ taskId, taskTitle, userName });
     });
   });
 }

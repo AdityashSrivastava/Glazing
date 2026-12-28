@@ -6,37 +6,13 @@ import { escapeHtml } from '../utils';
 
 export function renderBounties(): string {
   return `
-    <div class="min-h-screen bg-bg flex flex-col">
+    <div class="min-h-screen ios-canvas flex flex-col">
       ${renderNavbar('bounties')}
 
-      <main class="flex-1 w-full max-w-[1240px] mx-auto p-6 md:p-10 space-y-8">
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 page-fade-in">
         
-        <!-- Header Banner -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[11px] font-mono uppercase tracking-wider mb-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              <span>Escrow Contracts // Peer Stakes</span>
-            </div>
-            <h2 class="text-3xl md:text-4xl font-bold text-primary tracking-tight">Active Bounties</h2>
-            <p class="text-body text-sm mt-1">Weaponized peer pressure. Stake points against peer tasks to enforce execution speed.</p>
-          </div>
-
-          <!-- Top Stats Bar -->
-          <div class="flex items-center gap-3 font-mono">
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div class="text-[10px] text-muted uppercase tracking-wider">Your Stakable Vault</div>
-              <div id="kpi-my-points" class="text-xl font-bold text-accent mt-0.5">-- pts</div>
-            </div>
-            <div class="px-5 py-3 rounded-2xl bg-surface border border-border text-left shadow-sm">
-              <div class="text-[10px] text-muted uppercase tracking-wider">Active Escrows</div>
-              <div id="kpi-active-bounties" class="text-xl font-bold text-amber-500 mt-0.5">--</div>
-            </div>
-          </div>
-        </div>
-
         <!-- Main Bento Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           
           <!-- Left Panel: Create Bounty (5 cols) -->
           <div class="lg:col-span-5 theme-card p-6 md:p-7 relative border-dashed h-fit space-y-5">
@@ -99,19 +75,23 @@ export function renderBounties(): string {
           <!-- Right Panel: Contracts Feed (7 cols) -->
           <div class="lg:col-span-7 space-y-4">
             
-            <!-- Filter Tabs -->
-            <div class="flex items-center justify-between gap-3 pb-1 border-b border-border/60">
-              <div class="flex items-center gap-2">
+            <!-- Filter Tabs + Inline Compact KPI Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#2e434f]/15 dark:border-[#fbe1b5]/10">
+              <div class="flex items-center gap-1.5">
                 <button id="filter-all-btn" class="filter-tab px-3 py-1 rounded-full text-xs font-semibold bg-accent text-white transition-all">All (<span id="count-all">0</span>)</button>
-                <button id="filter-active-btn" class="filter-tab px-3 py-1 rounded-full text-xs font-medium text-muted hover:text-primary transition-all">Active (<span id="count-active">0</span>)</button>
-                <button id="filter-resolved-btn" class="filter-tab px-3 py-1 rounded-full text-xs font-medium text-muted hover:text-primary transition-all">Resolved (<span id="count-resolved">0</span>)</button>
+                <button id="filter-active-btn" class="filter-tab px-3 py-1 rounded-full text-xs font-medium text-body hover:text-primary transition-all">Active (<span id="count-active">0</span>)</button>
+                <button id="filter-resolved-btn" class="filter-tab px-3 py-1 rounded-full text-xs font-medium text-body hover:text-primary transition-all">Resolved (<span id="count-resolved">0</span>)</button>
               </div>
-              <button id="refresh-bounties-btn" class="text-xs font-mono text-muted hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Sync
-              </button>
+              <div class="flex items-center gap-2 font-mono">
+                <span class="ios-glass !rounded-full px-2.5 py-1 text-[10px] font-bold text-primary" id="kpi-my-points">-- pts</span>
+                <span class="ios-glass !rounded-full px-2.5 py-1 text-[10px] font-bold text-[#f89254]" id="kpi-active-bounties">--</span>
+                <button id="refresh-bounties-btn" class="text-[11px] font-mono text-body hover:text-primary transition-colors flex items-center gap-1 cursor-pointer px-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Sync
+                </button>
+              </div>
             </div>
 
             <!-- Bounties List Container -->

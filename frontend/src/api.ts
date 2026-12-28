@@ -109,6 +109,12 @@ export async function checkinGym(): Promise<GymStatus> {
   });
 }
 
+export async function uncheckGym(): Promise<GymStatus> {
+  return apiFetch('/gym/checkin', {
+    method: 'DELETE'
+  });
+}
+
 export interface WeeklyRankItem {
   rank: number;
   id: string;
@@ -650,6 +656,41 @@ export async function getVerdictsFeed(): Promise<VerdictItem[]> {
       return [];
     }
   }
+}
+
+export interface TaskReportItem {
+  id: string;
+  reporter_id: string;
+  reporter_name: string;
+  target_user_id: string;
+  target_user_name: string;
+  task_id: string;
+  task_title: string;
+  task_points: number;
+  task_actual_hours?: number | null;
+  task_estimated_hours?: number | null;
+  reason: string;
+  status: 'OPEN' | 'RESOLVED' | 'DISMISSED';
+  created_at: string;
+  resolved_at?: string | null;
+}
+
+export async function submitTaskReport(taskId: string, reason: string): Promise<TaskReportItem> {
+  return await apiFetch('/reports', {
+    method: 'POST',
+    body: JSON.stringify({ task_id: taskId, reason })
+  });
+}
+
+export async function getAdminReports(): Promise<TaskReportItem[]> {
+  return await apiFetch('/admin/reports');
+}
+
+export async function updateReportStatus(reportId: string, status: 'RESOLVED' | 'DISMISSED'): Promise<TaskReportItem> {
+  return await apiFetch(`/admin/reports/${reportId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  });
 }
 
 

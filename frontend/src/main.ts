@@ -37,10 +37,26 @@ if (localStorage.getItem('theme') === 'light') {
   }
 }
 
+let isTransitioning = false;
+
 export function navigate(route: string) {
+  if (route === currentRoute || isTransitioning) return;
   currentRoute = route;
   window.location.hash = `#/${route}`;
-  renderApp();
+
+  const mainEl = document.querySelector('main');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (mainEl && !prefersReduced) {
+    isTransitioning = true;
+    mainEl.classList.remove('page-fade-in');
+    mainEl.classList.add('page-fade-out');
+    setTimeout(() => {
+      isTransitioning = false;
+      renderApp();
+    }, 105);
+  } else {
+    renderApp();
+  }
 }
 
 // -------------------------------------------------------------

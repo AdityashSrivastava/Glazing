@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime, timezone, timedelta
 from app.auth import get_current_user
 from app.database import db
-from app.points import atomic_add_points
+from app.points import atomic_add_points, atomic_deduct_points
 from app.midterm import assert_midterm_operations_allowed
 
 router = APIRouter(prefix="/api/gym", tags=["Gym"])
@@ -165,6 +165,95 @@ async def checkin_gym(current_user_id: str = Depends(get_current_user)):
     return GymStatusResponse(
         checked_today=True,
         checked_at=now_iso,
+        streak_days=streak,
+        points_awarded=5
+    )
+
+
+@router.delete("/checkin", response_model=GymStatusResponse)
+async def uncheck_gym(current_user_id: str = Depends(get_current_user)):
+    """
+    Removes today's IST gym checkpoint task from the database,
+    deducts the awarded points atomically from total_lifetime_points,
+    and re-syncs today's daily snapshot so leaderboards update immediately.
+    """
+    assert_midterm_operations_allowed()
+    now_ist = datetime.now(IST)
+    today_str = now_ist.date().isoformat()
+
+    tasks_res = db.table("tasks") \
+        .select("id, title, completed_at, points_earned") \
+        .eq("user_id", current_user_id) \
+        .eq("status", "COMPLETED") \
+        .execute()
+    existing_tasks = tasks_res.data or []
+
+    today_gym_tasks = []
+    remaining_checkin_dates = set()
+    for t in existing_tasks:
+        if is_gym_checkpoint(t.get("title")):
+            c_ist = parse_to_ist(t.get("completed_at"))
+            if c_ist:
+                d_str = c_ist.date().isoformat()
+                if d_str == today_str:
+                    today_gym_tasks.append(t)
+                else:
+                    remaining_checkin_dates.add(d_str)
+
+    if not today_gym_tasks:
+        # Idempotent: nothing checked in today, never deduct points
+        streak = calculate_gym_streak(remaining_checkin_dates, today_str)
+        return GymStatusResponse(
+            checked_today=False,
+            checked_at=None,
+            streak_days=streak,
+            points_awarded=5
+        )
+
+    pts_to_deduct = 0
+    for gt in today_gym_tasks:
+        pts_to_deduct += int(gt.get("points_earned") or 0)
+        db.table("tasks").delete().eq("id", str(gt["id"])).eq("user_id", current_user_id).execute()
+
+    if pts_to_deduct > 0:
+        atomic_deduct_points(current_user_id, pts_to_deduct)
+
+    # Re-sync today's daily snapshot
+    try:
+        snap_tasks_res = db.table("tasks") \
+            .select("points_earned, completed_at") \
+            .eq("user_id", current_user_id) \
+            .eq("status", "COMPLETED") \
+            .execute()
+        today_user_pts = 0
+        today_user_count = 0
+        for st in (snap_tasks_res.data or []):
+            c_ist = parse_to_ist(st.get("completed_at"))
+            if c_ist and c_ist.date().isoformat() == today_str:
+                today_user_pts += int(st.get("points_earned") or 0)
+                today_user_count += 1
+
+        snap_payload = {
+            "user_id": current_user_id,
+            "snapshot_date": today_str,
+            "points_earned_that_day": today_user_pts,
+            "tasks_completed_count": today_user_count
+        }
+        db.table("daily_snapshots").upsert(snap_payload, on_conflict="user_id,snapshot_date").execute()
+    except Exception as e:
+        print("Gym uncheck snapshot sync error:", e)
+
+    # Invalidate weekly achievers cache so standings reflect removal immediately
+    try:
+        from app.routers import users as users_router
+        users_router._weekly_cache_time = 0.0
+    except Exception:
+        pass
+
+    streak = calculate_gym_streak(remaining_checkin_dates, today_str)
+    return GymStatusResponse(
+        checked_today=False,
+        checked_at=None,
         streak_days=streak,
         points_awarded=5
     )

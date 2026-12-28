@@ -1,6 +1,7 @@
 import { supabase } from '../../supabase';
 import { apiFetch, updateMyPassword } from '../../api';
 import { renderCreateTaskModal } from './modal';
+import { renderReportModal, openReportModal, setupReportModalLogic } from './report_modal';
 import { isMidtermFreezeActive, openMidtermModal } from './midterm_modal';
 import { escapeHtml } from '../../utils';
 
@@ -100,33 +101,46 @@ export function renderChangePasswordModal(): string {
 }
 
 export function renderNavbar(activeTab: 'dashboard' | 'leaderboard' | 'goals' | 'analytics' | 'bounties' | 'timer'): string {
+  const navPill = (tab: typeof activeTab, id: string, label: string) =>
+    `<a href="#" id="${id}" class="${
+      activeTab === tab
+        ? 'ios-pill-active font-semibold'
+        : 'text-body hover:text-primary hover:bg-white/[0.06]'
+    } px-3.5 py-1.5 rounded-full text-[13px] transition-all whitespace-nowrap">${label}</a>`;
+
   return `
-    <header class="sticky top-0 z-40 w-full h-[48px] backdrop-blur-xl bg-white/80 dark:bg-[#09090b]/80 border-b border-black/5 dark:border-white/10 flex items-center">
-      <div class="max-w-[1240px] w-full mx-auto px-4 md:px-6 flex items-center justify-between">
-        <div class="flex items-center space-x-6 md:space-x-8">
-          <div class="flex items-center space-x-2 cursor-pointer" id="nav-brand">
-            <h1 class="text-base font-bold tracking-tight text-primary">GLAZING</h1>
+    <header class="sticky top-0 z-40 w-full h-[64px] backdrop-blur-2xl bg-[#f6efe3]/85 dark:bg-[#101a21]/78 border-b border-[#2e434f]/15 dark:border-[#fbe1b5]/10 shadow-[0_4px_20px_rgba(46,67,79,0.08)] dark:shadow-[0_4px_24px_rgba(8,15,20,0.22)] flex items-center">
+      <div class="w-full mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6 lg:gap-8">
+          <div class="flex items-center gap-2 cursor-pointer shrink-0" id="nav-brand">
+            <h1 class="text-[17px] font-extrabold tracking-tight text-primary">GLAZING</h1>
           </div>
           
-          <nav class="hidden md:flex items-center space-x-5">
-            <a href="#" id="nav-dashboard" class="${activeTab === 'dashboard' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Activity Feed</a>
-            <a href="#" id="nav-leaderboard" class="${activeTab === 'leaderboard' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Leaderboard</a>
-            <a href="#" id="nav-goals" class="${activeTab === 'goals' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Goals</a>
-            <a href="#" id="nav-timer" class="${activeTab === 'timer' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Pomodoro</a>
-            <a href="#" id="nav-analytics" class="${activeTab === 'analytics' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Analytics</a>
-            <a href="#" id="nav-bounties" class="${activeTab === 'bounties' ? 'text-primary font-semibold' : 'text-body hover:text-primary'} text-[13px] transition-colors">Bounties</a>
+          <nav class="hidden md:flex items-center gap-1 ios-segmented !rounded-full !p-1">
+            ${navPill('dashboard', 'nav-dashboard', 'Activity Feed')}
+            ${navPill('leaderboard', 'nav-leaderboard', 'Leaderboard')}
+            ${navPill('goals', 'nav-goals', 'Goals')}
+            ${navPill('timer', 'nav-timer', 'Pomodoro')}
+            ${navPill('analytics', 'nav-analytics', 'Analytics')}
+            ${navPill('bounties', 'nav-bounties', 'Bounties')}
           </nav>
         </div>
         
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
            <!-- Theme Toggle Button -->
-           <button id="dark-mode-toggle" class="p-1.5 rounded-md hover:bg-surface border border-border text-body hover:text-primary transition-colors focus:outline-none" title="Toggle Theme">
-             <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
-             <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+           <button id="dark-mode-toggle" class="ios-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer" title="Toggle Theme" aria-label="Toggle Theme">
+             <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+             <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+           </button>
+
+           <!-- Report to Mr. Bombastic (Available to all users) -->
+           <button id="nav-report-bombastic-btn" type="button" class="ios-btn-glass h-9 px-3 flex items-center gap-1.5 text-xs font-medium cursor-pointer" title="Report to Mr. Bombastic" aria-label="Report to Mr. Bombastic">
+             <svg class="w-3.5 h-3.5 text-[#e07b3c] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+             <span class="hidden lg:inline">Report</span>
            </button>
 
            <!-- Global Initialize Task Button (Available across all authenticated views) -->
-           <button id="open-modal-btn" class="btn-primary text-xs font-semibold py-1.5 px-3 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
+           <button id="open-modal-btn" class="rounded-full text-xs font-semibold py-2 px-4 bg-[#2e434f] hover:bg-[#3a5463] text-[#fbe1b5] dark:bg-[#6c96a8]/90 dark:hover:bg-[#6c96a8] dark:text-[#101a21] border border-[#2e434f]/20 dark:border-[#fbe1b5]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_14px_rgba(46,67,79,0.2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer">
              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
              </svg>
@@ -134,35 +148,61 @@ export function renderNavbar(activeTab: 'dashboard' | 'leaderboard' | 'goals' | 
              <span class="sm:hidden">Task</span>
            </button>
            
-           <!-- Profile Dropdown -->
+           <!-- Profile Dropdown (anchored near right edge) -->
            <div class="relative">
-              <button id="profile-dropdown-btn" class="flex items-center space-x-2 text-body hover:text-primary transition-colors focus:outline-none py-1 px-1.5 rounded-lg hover:bg-surface">
-                <div class="w-7 h-7 rounded-full bg-accent/15 border border-accent/30 text-accent flex items-center justify-center overflow-hidden">
+              <button id="profile-dropdown-btn" class="ios-btn-glass flex items-center gap-2.5 py-1 pl-1.5 pr-3 cursor-pointer">
+                <div class="w-7 h-7 rounded-full bg-[#6c96a8]/20 dark:bg-[#6c96a8]/25 border border-[#2e434f]/20 dark:border-[#fbe1b5]/25 text-primary flex items-center justify-center overflow-hidden">
                   <span id="profile-initial" class="text-xs font-bold font-mono">U</span>
                 </div>
-                <span id="profile-name" class="text-[13px] font-medium text-primary max-w-[120px] truncate hidden sm:inline">User</span>
-                <svg class="w-3.5 h-3.5 opacity-60 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                <span id="profile-name" class="text-[13px] font-semibold text-primary max-w-[120px] truncate hidden sm:inline">User</span>
+                <svg class="w-3.5 h-3.5 opacity-70 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
               </button>
               
-              <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-[#18181b] border border-border rounded-xl shadow-lg z-50 py-1.5 origin-top-right">
-                <div class="px-4 py-2.5 border-b border-border">
-                   <p class="text-[10px] text-body uppercase font-mono tracking-wider">Signed in as</p>
+              <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl backdrop-blur-2xl bg-[#fbf6ec]/95 dark:bg-[#16232c]/88 border border-[#2e434f]/15 dark:border-[#fbe1b5]/16 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_20px_50px_rgba(46,67,79,0.18)] dark:shadow-[inset_0_1px_0_rgba(251,225,181,0.16),0_20px_50px_rgba(6,12,17,0.5)] z-50 p-2 origin-top-right">
+                <div class="px-3 py-2.5 mb-1 rounded-xl bg-[#2e434f]/[0.08] dark:bg-[#2e434f]/45 border border-[#2e434f]/12 dark:border-[#fbe1b5]/10">
+                   <p class="text-[10px] text-body uppercase font-mono tracking-wider opacity-75">Signed in as</p>
                    <p id="profile-email" class="text-xs text-primary font-semibold truncate mt-0.5">...</p>
                 </div>
-                <a href="#" id="menu-dashboard" class="block px-4 py-2 text-[13px] text-body hover:text-primary hover:bg-surface transition-colors">Activity Feed</a>
-                <a href="#" id="menu-leaderboard" class="block px-4 py-2 text-[13px] text-body hover:text-primary hover:bg-surface transition-colors">Leaderboard</a>
-                <a href="#" id="menu-goals" class="block px-4 py-2 text-[13px] text-body hover:text-primary hover:bg-surface transition-colors">Objectives & Goals</a>
-                <a href="#" id="menu-timer" class="block px-4 py-2 text-[13px] text-body hover:text-primary hover:bg-surface transition-colors">Pomodoro Timer</a>
-                <a href="#/bombastic" id="menu-bombastic" class="hidden px-4 py-2 text-[13px] text-rose-500 font-mono hover:bg-rose-500/10 transition-colors flex items-center gap-2">
-                  <span>👁️</span>
-                  <span>Overseer Cockpit</span>
-                </a>
-                <div class="border-t border-border my-1"></div>
-                <button type="button" id="menu-change-pwd" class="w-full text-left block px-4 py-2 text-[13px] text-primary hover:bg-surface transition-colors flex items-center gap-2">
-                  <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                  <span>Change Password</span>
-                </button>
-                <button id="logout-btn" class="w-full text-left block px-4 py-2 text-[13px] text-rose-500 hover:bg-rose-500/10 transition-colors font-medium">Sign Out</button>
+
+                <div class="space-y-0.5 py-1">
+                  <a href="#" id="menu-dashboard" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-body hover:text-primary hover:bg-[#6c96a8]/15 transition-colors">
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
+                    <span>Activity Feed</span>
+                  </a>
+                  <a href="#" id="menu-leaderboard" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-body hover:text-primary hover:bg-[#6c96a8]/15 transition-colors">
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Leaderboard</span>
+                  </a>
+                  <a href="#" id="menu-goals" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-body hover:text-primary hover:bg-[#6c96a8]/15 transition-colors">
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke-width="1.8"/></svg>
+                    <span>Objectives & Goals</span>
+                  </a>
+                  <a href="#" id="menu-timer" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-body hover:text-primary hover:bg-[#6c96a8]/15 transition-colors">
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Pomodoro Timer</span>
+                  </a>
+                  <a href="#/bombastic" id="menu-bombastic" class="hidden flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-[#f89254] font-mono font-medium hover:bg-[#f89254]/15 transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span>Overseer Cockpit</span>
+                  </a>
+                </div>
+
+                <div class="border-t border-[#2e434f]/12 dark:border-[#fbe1b5]/10 my-1"></div>
+
+                <div class="space-y-0.5 pt-0.5">
+                  <button type="button" id="menu-report-bombastic" class="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-primary hover:bg-[#f89254]/15 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 text-[#e07b3c] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+                    <span>Report to Mr. Bombastic</span>
+                  </button>
+                  <button type="button" id="menu-change-pwd" class="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-primary hover:bg-[#6c96a8]/15 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                    <span>Change Password</span>
+                  </button>
+                  <button id="logout-btn" class="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] text-[#f89254] hover:bg-[#f89254]/15 transition-colors font-semibold cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
            </div>
         </div>
@@ -172,6 +212,7 @@ export function renderNavbar(activeTab: 'dashboard' | 'leaderboard' | 'goals' | 
     <!-- Global Modals Mounted with Navbar -->
     ${renderCreateTaskModal()}
     ${renderChangePasswordModal()}
+    ${renderReportModal()}
   `;
 }
 
@@ -270,6 +311,24 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
     });
   }
 
+  // Report to Mr. Bombastic (Available to ALL users)
+  setupReportModalLogic();
+  const menuReportBombastic = document.getElementById('menu-report-bombastic');
+  if (menuReportBombastic) {
+    menuReportBombastic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      profileDropdownMenu?.classList.add('hidden');
+      openReportModal();
+    });
+  }
+  const navReportBombasticBtn = document.getElementById('nav-report-bombastic-btn');
+  if (navReportBombasticBtn) {
+    navReportBombasticBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openReportModal();
+    });
+  }
+
   // Populate User Profile & Initial
   const nameEl = document.getElementById('profile-name');
   const initialEl = document.getElementById('profile-initial');
@@ -343,12 +402,12 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
           return '5 pts/hr';
         };
 
-        select.innerHTML = '<option value="">-- NO LINKED OBJECTIVE (Base: 5 pts/hr) --</option>' + 
+        select.innerHTML = '<option value="">No linked goal (5 pts/hr)</option>' + 
           goals.map((g: any) => {
-            const privBadge = g.is_private ? '[🔒 Classified] ' : '';
+            const privBadge = g.is_private ? '[Private] ' : '';
             const rateStr = getRateLabel(g.category);
-            const catLabel = g.category ? ` [${escapeHtml(g.category)} • ${rateStr}]` : '';
-            return `<option value="${escapeHtml(g.id)}">🎯 ${privBadge}${escapeHtml(g.title)}${catLabel}</option>`;
+            const catLabel = g.category ? ` (${escapeHtml(g.category)} · ${rateStr})` : '';
+            return `<option value="${escapeHtml(g.id)}">${privBadge}${escapeHtml(g.title)}${catLabel}</option>`;
           }).join('');
       } catch (e) {
         console.error("Failed to load goals into task modal:", e);
@@ -503,7 +562,7 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
         if (modal) modal.classList.add('hidden');
         createTaskForm.reset();
         setCreateDigitalTime(1, 0);
-        showNotification(`🚀 Task "${title}" deployed to field!`);
+        showNotification(`Task "${title}" created`);
 
         // Notify page views that a task was created
         window.dispatchEvent(new CustomEvent('task-created', { detail: createdTask }));
@@ -511,7 +570,7 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
         showNotification(`Failed to initialize task: ${err.message}`, 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Deploy Task to Field';
+        submitBtn.textContent = 'Create Task';
       }
     });
   }
