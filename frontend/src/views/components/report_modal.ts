@@ -11,8 +11,8 @@ export interface ReportModalPrefill {
 
 export function renderReportModal(): string {
   return `
-    <div id="report-bombastic-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" class="fixed inset-0 z-[90] bg-[#1a2933]/35 dark:bg-[#060c11]/68 backdrop-blur-md hidden flex items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-[24px] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden bg-white/82 dark:bg-[#17242c]/82 backdrop-blur-2xl border border-white/75 dark:border-[#fbe1b5]/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_24px_60px_rgba(24,38,46,0.22)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_28px_68px_rgba(4,9,14,0.62)]">
+    <div id="report-bombastic-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" class="fixed inset-0 z-[90] bg-[#122029]/40 dark:bg-[#050a0f]/68 backdrop-blur-md hidden flex items-center justify-center p-4">
+      <div class="ios-modal-glass w-full max-w-md rounded-[26px] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden">
 
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">

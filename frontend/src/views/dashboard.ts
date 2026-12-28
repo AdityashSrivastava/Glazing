@@ -203,7 +203,7 @@ export function renderDashboard(): string {
           <button
             id="open-create-task-btn"
             type="button"
-            class="ios-glass ios-glass-hover px-4 py-3 flex flex-col justify-between min-h-[82px] text-left cursor-pointer border-[#6c96a8]/35 bg-gradient-to-br from-[#6c96a8]/22 to-[#2e434f]/40 hover:from-[#6c96a8]/32 hover:to-[#2e434f]/50"
+            class="ios-glass ios-glass-hover ios-glass-tint-regent px-4 py-3 flex flex-col justify-between min-h-[82px] text-left cursor-pointer"
           >
             <div class="flex items-center justify-between w-full">
               <span class="text-[10px] font-mono uppercase font-semibold tracking-wider text-[#2e434f]/80 dark:text-[#fbe1b5]/80">New Action</span>

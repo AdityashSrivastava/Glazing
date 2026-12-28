@@ -7,8 +7,8 @@ import { escapeHtml } from '../../utils';
 
 export function renderChangePasswordModal(): string {
   return `
-    <div id="change-pwd-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="theme-card max-w-[400px] w-full p-6 space-y-5 bg-white dark:bg-[#18181b] border border-border rounded-2xl shadow-2xl relative">
+    <div id="change-pwd-modal" class="fixed inset-0 z-50 bg-[#122029]/40 dark:bg-[#050a0f]/68 backdrop-blur-md hidden flex items-center justify-center p-4">
+      <div class="ios-modal-glass max-w-[400px] w-full p-6 space-y-5 rounded-[26px] relative">
         <div class="flex justify-between items-center">
           <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 text-accent flex items-center justify-center">
@@ -389,25 +389,65 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
   const closeModalBtn = document.getElementById('close-modal-btn') as HTMLButtonElement;
   const createTaskForm = document.getElementById('create-task-form') as HTMLFormElement;
 
+  const getGoalRate = (cat: string): number => {
+    const c = (cat || '').toLowerCase();
+    if (c.includes('dsa')) return 15;
+    if (c.includes('dev') || c.includes('coding') || c.includes('career')) return 12.5;
+    if (c.includes('college') || c.includes('studies') || c.includes('learning') || c.includes('work')) return 10;
+    return 5;
+  };
+
+  const goalSelect = document.getElementById('task-goal-id') as HTMLSelectElement | null;
+  const xpPreviewEl = document.getElementById('create-task-xp-preview');
+  const cancelTaskBtn = document.getElementById('cancel-task-btn') as HTMLButtonElement | null;
+  const taskTitleInput = document.getElementById('task-title') as HTMLInputElement | null;
+
+  const updateCreateXpPreview = () => {
+    if (!xpPreviewEl) return;
+    const selectedOpt = goalSelect?.selectedOptions?.[0];
+    const rate = parseFloat(selectedOpt?.getAttribute('data-rate') || '5') || 5;
+    const estHours = parseFloat((document.getElementById('task-est') as HTMLInputElement | null)?.value || '1') || 1;
+    const pts = Math.round(estHours * rate * 10) / 10;
+    xpPreviewEl.textContent = `+${pts.toFixed(1)} pts`;
+  };
+
+  const openCreateTaskModal = async () => {
+    if (!modal) return;
+    if (isMidtermFreezeActive()) {
+      showNotification("Operations Suspended: Glazing has stopped validating actions until 06 Nov 2026 for Midterms.", "error");
+      openMidtermModal();
+      return;
+    }
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      modal.setAttribute('data-state', 'open');
+      taskTitleInput?.focus();
+    });
+    setCreateDigitalTime(1, 0);
+    await populateGoalDropdown();
+    updateCreateXpPreview();
+  };
+
+  const closeCreateTaskModal = () => {
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.setAttribute('data-state', 'closing');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.setAttribute('data-state', 'closed');
+    }, 160);
+  };
+
   const populateGoalDropdown = async () => {
     const select = document.getElementById('task-goal-id') as HTMLSelectElement;
     if (select) {
       try {
         const goals = await apiFetch('/goals');
-        const getRateLabel = (cat: string) => {
-          const c = (cat || '').toLowerCase();
-          if (c.includes('dsa')) return '15 pts/hr';
-          if (c.includes('dev') || c.includes('coding') || c.includes('career')) return '12.5 pts/hr';
-          if (c.includes('college') || c.includes('studies') || c.includes('learning') || c.includes('work')) return '10 pts/hr';
-          return '5 pts/hr';
-        };
-
-        select.innerHTML = '<option value="">No linked goal (5 pts/hr)</option>' + 
+        select.innerHTML = '<option value="" data-rate="5">No linked goal (5 pts/hr)</option>' +
           goals.map((g: any) => {
             const privBadge = g.is_private ? '[Private] ' : '';
-            const rateStr = getRateLabel(g.category);
-            const catLabel = g.category ? ` (${escapeHtml(g.category)} · ${rateStr})` : '';
-            return `<option value="${escapeHtml(g.id)}">${privBadge}${escapeHtml(g.title)}${catLabel}</option>`;
+            const rateNum = getGoalRate(g.category);
+            const catLabel = g.category ? ` (${escapeHtml(g.category)} · ${rateNum} pts/hr)` : '';
+            return `<option value="${escapeHtml(g.id)}" data-rate="${rateNum}">${privBadge}${escapeHtml(g.title)}${catLabel}</option>`;
           }).join('');
       } catch (e) {
         console.error("Failed to load goals into task modal:", e);
@@ -416,17 +456,10 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
   };
 
   if (openModalBtn && modal) {
-    openModalBtn.addEventListener('click', async () => {
-      if (isMidtermFreezeActive()) {
-        showNotification("Operations Suspended: Glazing has stopped validating actions until 06 Nov 2026 for Midterms.", "error");
-        openMidtermModal();
-        return;
-      }
-      modal.classList.remove('hidden');
-      setCreateDigitalTime(1, 0);
-      await populateGoalDropdown();
-    });
+    openModalBtn.addEventListener('click', openCreateTaskModal);
   }
+
+  goalSelect?.addEventListener('change', updateCreateXpPreview);
 
   // --- Initialize Task Visual Time HUD Logic ---
   const taskEstInput = document.getElementById('task-est') as HTMLInputElement;
@@ -434,19 +467,29 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
   const createMinsInput = document.getElementById('create-task-minutes') as HTMLInputElement;
   const createTimeEquiv = document.getElementById('create-task-time-equiv');
 
+  const syncPresetActiveState = (hours: number, minutes: number) => {
+    document.querySelectorAll('.create-preset-set').forEach(btn => {
+      const ph = parseInt(btn.getAttribute('data-h') || '0', 10) || 0;
+      const pm = parseInt(btn.getAttribute('data-m') || '0', 10) || 0;
+      btn.classList.toggle('ios-preset-chip-active', ph === hours && pm === minutes);
+    });
+  };
+
   const setCreateDigitalTime = (h: number, m: number) => {
     let hours = Math.max(0, Math.min(12, h));
     let minutes = Math.max(0, Math.min(59, m));
     if (hours === 0 && minutes < 5) minutes = 5;
 
-    if (createHoursInput) createHoursInput.value = String(hours);
-    if (createMinsInput) createMinsInput.value = String(minutes);
+    if (createHoursInput) createHoursInput.value = String(hours).padStart(2, '0');
+    if (createMinsInput) createMinsInput.value = String(minutes).padStart(2, '0');
 
     const totalDec = Math.round((hours + (minutes / 60.0)) * 100) / 100;
     if (taskEstInput) taskEstInput.value = String(Math.max(0.1, totalDec));
     if (createTimeEquiv) {
-      createTimeEquiv.textContent = `${hours} hr ${String(minutes).padStart(2, '0')} min (${totalDec.toFixed(2)}h)`;
+      createTimeEquiv.textContent = `${hours}h ${String(minutes).padStart(2, '0')}m · ${totalDec.toFixed(2)}h`;
     }
+    syncPresetActiveState(hours, minutes);
+    updateCreateXpPreview();
   };
 
   createHoursInput?.addEventListener('input', () => {
@@ -522,12 +565,21 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
   });
 
   if (closeModalBtn && modal) {
-    closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
+    closeModalBtn.addEventListener('click', closeCreateTaskModal);
+  }
+
+  if (cancelTaskBtn && modal) {
+    cancelTaskBtn.addEventListener('click', closeCreateTaskModal);
   }
 
   if (modal) {
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.add('hidden');
+      if (e.target === modal) closeCreateTaskModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeCreateTaskModal();
+      }
     });
   }
 
@@ -541,7 +593,7 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
       }
       const submitBtn = document.getElementById('submit-task-btn') as HTMLButtonElement;
       submitBtn.disabled = true;
-      submitBtn.textContent = 'DEPLOYING...';
+      submitBtn.textContent = 'Creating...';
 
       const title = (document.getElementById('task-title') as HTMLInputElement).value;
       const estHours = parseFloat((document.getElementById('task-est') as HTMLInputElement).value);
@@ -559,7 +611,7 @@ export function setupNavbarLogic(navigateFn: (route: string) => void) {
           })
         });
 
-        if (modal) modal.classList.add('hidden');
+        closeCreateTaskModal();
         createTaskForm.reset();
         setCreateDigitalTime(1, 0);
         showNotification(`Task "${title}" created`);
