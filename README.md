@@ -27,9 +27,11 @@ Operatives balance execution across five core domains, visualized through intera
 ### 4. Daily Gym Checkpoint & Physical Streak Engine
 - Dedicated daily gym check-in modal requiring authentic visual proof.
 - Rewards an immediate $+5\text{ PTS}$ vault credit with an escalating daily streak tracker.
+- Supports **gym uncheck** to cleanly undo an accidental same-day check-in and revert the credit/streak.
 
 ### 5. Weekly Paneer Patties Party Mandate
 - At the conclusion of every weekly sprint (Sunday midnight IST), Glazing identifies the **Weekly Champion** (Rank 1).
+- 0-point weeks and designated exam recess weeks are automatically excluded from champion standings.
 - By sovereign squad law, the bottom two performers (e.g. **Rank 7 and Rank 8** in the 8-operative squad) are mandated to sponsor a *Paneer Patties Party* for the champion.
 
 ### 6. Live Focus Telemetry & Presence Tracking
@@ -38,6 +40,22 @@ Operatives balance execution across five core domains, visualized through intera
 
 ### 7. Classified Directives
 - Privacy toggle allowing operatives to encrypt sensitive task titles in public feeds while preserving underlying leaderboard score verification.
+
+### 8. Closed-Loop 8-Operative Squad & Access Control
+- Glazing operates as a closed-loop **8-operative squad** with public signup removed.
+- New operatives initialize credentials securely via a **one-time password setup** flow before signing in.
+
+### 9. Task Reporting to Mr. Bombastic
+- Operatives can report questionable or uncompleted claimed tasks directly from task cards or the navbar **Report** modal.
+- Reports are routed into the Overseer audit queue for review and potential sanctions.
+
+### 10. Coastal iOS Liquid Glass UI
+- Translucent frosted glass design system across light and dark modes with layered specular highlights, restrained elevation, and a seamless scroll header on the landing page.
+- Redesigned **Initialize Task** modal featuring an iOS-style clock stepper dial (`Hours : Minutes`), active-state `Set` / `Add` duration presets, live **Estimated XP** preview, custom goal selector, iOS privacy toggle switch, keyboard (`Escape`) dismissal, and smooth spring transitions.
+- Unified modal glass surfaces shared across task creation, password updates, and task reporting.
+
+### 11. Midterm Academic Standby Freeze
+- Configurable academic freeze window pauses task creation and validation during exams, displaying a live countdown until operations resume.
 
 ---
 
@@ -175,28 +193,31 @@ cd Glazing
 ### 2. Backend Setup
 ```bash
 cd backend
-python -m venv venv
+python -m venv .venv
 
 # On Windows:
-venv\Scripts\activate
+.venv\Scripts\activate
 # On macOS/Linux:
-source venv/bin/activate
+source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in `backend/`:
+Create a `.env` file in `backend/` (never commit `.env` files to git):
 ```env
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-supabase-service-or-anon-key
+SUPABASE_KEY=your-supabase-service-role-key
+SUPABASE_JWT_SECRET=your-supabase-jwt-secret
 ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+CRON_SECRET=your-random-cron-secret
+BOOTSTRAP_OPERATIVE_PASSWORD=optional-initial-password
 ```
 
 Run the backend server:
 ```bash
 uvicorn app.main:app --port 8000 --reload
 ```
-API runs at **http://localhost:8000** (Health check: **http://localhost:8000/health**).
+API runs at **http://localhost:8000** (Health check: **http://localhost:8000/health** or **http://localhost:8000/api/health**).
 
 ### 3. Frontend Setup
 ```bash
@@ -216,6 +237,20 @@ Start the Vite development server:
 npm run dev
 ```
 Client runs at **http://localhost:5173**.
+
+Build the frontend for production:
+```bash
+npm run build
+```
+
+### 4. Running Tests
+Backend test suites cover squad access rules, gym uncheck, task reporting, bounties, weekly achievers, and the midterm freeze window:
+```bash
+cd backend
+pytest
+```
+
+Key test files include `test_squad_operatives.py`, `test_gym_uncheck.py`, `test_task_reports.py`, `test_bounties.py`, `test_weekly_achievers_rules.py`, and `test_midterm_freeze.py`.
 
 ---
 
